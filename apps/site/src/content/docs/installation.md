@@ -33,6 +33,13 @@ variables → Deploy**. See `deploy/compose/.env.example` for `MISH_PORT`,
 `MISH_SITE_PORT`, `HOST_MOUNT`, `MISH_ROOTS`, `MISH_AUTH_TOKEN`,
 `MISH_ALLOWED_HOSTS` and `DOCKER_HOST`.
 
+## CLI binary
+
+Every [GitHub release](https://github.com/Roobyx/mish/releases/latest) attaches static Linux
+binaries (musl) for `amd64` and `arm64` with `.sha256` checksums: the same build the Docker image
+runs. Download `mish-<version>-linux-<arch>.tar.gz`, check it with `sha256sum -c`, extract it and
+put `mish` on your `PATH`. It runs scans, the TUI and the daemon on its own; see [CLI](/cli/).
+
 ## From source
 
 ```bash

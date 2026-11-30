@@ -1,4 +1,5 @@
-# Publishes the mish images to GHCR when the version in package.json changes.
+# Publishes the mish images to GHCR when the version in package.json changes,
+# then creates the GitHub release with standalone linux amd64/arm64 binaries.
 #
 # Every push to main runs this workflow. If `v<version>` is not tagged yet, the
 # tag is created at the pushed commit and the images are built and pushed;
@@ -147,6 +148,104 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.image }}${{ matrix.suffix }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}${{ matrix.suffix }}
+
+  # Standalone CLI binaries for the GitHub release. They come from the
+  # `core-binary` stage of the server Dockerfile, i.e. the same musl build and
+  # test gate the image uses. amd64 reuses the server image's Rust layer cache;
+  # arm64 builds natively on an arm runner (no QEMU, see the note at the top).
+  binaries:
+    name: binary (${{ matrix.arch }})
+    needs: tag
+    if: needs.tag.outputs.release == 'true' || inputs.force == true
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/docker/Dockerfile.server
+          target: core-binary
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=local,dest=out
+          cache-from: |
+            type=gha,scope=server
+            type=gha,scope=core-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=core-${{ matrix.arch }}
+
+      - name: Package
+        env:
+          VERSION: ${{ needs.tag.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./out/mish --version
+          name="mish-${VERSION}-linux-${{ matrix.arch }}"
+          mkdir -p "dist/$name"
+          cp out/mish LICENSE "dist/$name/"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary-${{ matrix.arch }}
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
+          if-no-files-found: error
+
+  # Creates the GitHub release for the tag (notes come from the CHANGELOG
+  # section for the version) and attaches the binaries. Waits for the images so
+  # a release page never points at images that failed to publish. On a forced
+  # rerun the existing release keeps its notes and the assets are replaced.
+  github-release:
+    name: GitHub release
+    needs: [tag, publish, binaries]
+    if: needs.tag.outputs.release == 'true' || inputs.force == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: binary-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.tag.outputs.tag }}
+          VERSION: ${{ needs.tag.outputs.version }}
+        run: |
+          set -euo pipefail
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            if [[ -s notes.md ]]; then
+              gh release create "$TAG" --verify-tag --title "mish $VERSION" --notes-file notes.md
+            else
+              gh release create "$TAG" --verify-tag --title "mish $VERSION" --generate-notes
+            fi
+          fi
+          gh release upload "$TAG" dist/* --clobber
 
   # Deploy files pin an image tag, so a release has to move those pins or the
   # stores and the Coolify stack stay on the version they were first added with.

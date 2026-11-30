@@ -14,6 +14,13 @@ COPY crates ./crates
 RUN cargo build --release --locked --bin mish \
  && cargo test --workspace --release --locked
 
+# ---- Export: the bare binary, for GitHub release assets ----
+# Not part of the image. The release workflow builds this target with
+# `--output type=local` so the downloadable binary is the same build (and the
+# same tested artefact) that the runtime stage copies in below.
+FROM scratch AS core-binary
+COPY --from=core-build /src/target/release/mish /mish
+
 # ---- Stage 2: TypeScript build (server + web) ----
 FROM oven/bun:1.4.2-alpine AS js-build
 ARG MISH_WEB_BASE=/

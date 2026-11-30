@@ -2,6 +2,16 @@
 
 All notable changes to mish are documented here. Newest entries first.
 
+## [Unreleased]
+### Tooling
+- **Releases ship standalone CLI binaries.** The release workflow exports the `mish` binary from a
+  new `core-binary` stage of the server Dockerfile (the same musl build and test gate the image
+  uses) for `linux/amd64` and `linux/arm64`, creates the GitHub release with the CHANGELOG notes
+  and attaches `mish-<version>-linux-<arch>.tar.gz` plus `.sha256` checksums (#3).
+
+### Documentation
+- README and the installation page document downloading the binary.
+
 ## [1.21.3] - 2026-11-25
 ### Site
 - **Umami analytics is opt-in per build and carries no identifiers in the repo.** The landing and

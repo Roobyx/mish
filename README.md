@@ -315,6 +315,29 @@ server and the core: 32 roots, 128 exclusions, 4 concurrent scans, depth 32, 10k
 The `mish` binary works standalone — no daemon needed for a one-shot scan — and every command
 accepts `--json`.
 
+### Download the binary
+
+Every [GitHub release](https://github.com/Roobyx/mish/releases/latest) ships static Linux binaries
+(musl, no dependencies) for `amd64` and `arm64`, each with a `.sha256` checksum. They are the same
+build the Docker image runs. To install one on a server:
+
+```bash
+VERSION=1.21.3   # the release you want
+ARCH=amd64       # or arm64
+curl -fsSLO "https://github.com/Roobyx/mish/releases/download/v${VERSION}/mish-${VERSION}-linux-${ARCH}.tar.gz"
+curl -fsSLO "https://github.com/Roobyx/mish/releases/download/v${VERSION}/mish-${VERSION}-linux-${ARCH}.tar.gz.sha256"
+sha256sum -c "mish-${VERSION}-linux-${ARCH}.tar.gz.sha256"
+tar -xzf "mish-${VERSION}-linux-${ARCH}.tar.gz"
+sudo install "mish-${VERSION}-linux-${ARCH}/mish" /usr/local/bin/mish
+mish --version
+```
+
+To build it yourself instead, run `cargo build --release --bin mish` in a checkout; the binary lands
+in `target/release/mish`. A running container also has it at `/usr/local/bin/mish`
+(`docker compose exec mish mish --help`).
+
+### Usage
+
 ```bash
 # Scan a path and write a snapshot
 mish scan /var --data-dir ./data --json
