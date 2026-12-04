@@ -1,5 +1,6 @@
 # Publishes the mish images to GHCR when the version in package.json changes,
-# then creates the GitHub release with standalone linux amd64/arm64 binaries.
+# then creates the GitHub release with standalone linux amd64/arm64 binaries and
+# the built server + web client for bare-metal installs.
 #
 # Every push to main runs this workflow. If `v<version>` is not tagged yet, the
 # tag is created at the pushed commit and the images are built and pushed;
@@ -200,19 +201,70 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: binary-${{ matrix.arch }}
+          name: asset-binary-${{ matrix.arch }}
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
+          if-no-files-found: error
+
+  # The built API server and web client for running the UI without containers.
+  # They come from the `web-bundle` stage of the server Dockerfile, i.e. the same
+  # build and test gate as the image. The bundle is architecture-independent
+  # (it runs on Bun) and is built with MISH_WEB_BASE=/, so it serves at the
+  # origin root like the default image.
+  web-bundle:
+    name: web bundle
+    needs: tag
+    if: needs.tag.outputs.release == 'true' || inputs.force == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/docker/Dockerfile.server
+          target: web-bundle
+          build-args: MISH_WEB_BASE=/
+          platforms: linux/amd64
+          outputs: type=local,dest=out
+          cache-from: type=gha,scope=server
+
+      - name: Package
+        env:
+          VERSION: ${{ needs.tag.outputs.version }}
+        run: |
+          set -euo pipefail
+          test -f out/server/index.js
+          test -f out/web/index.html
+          name="mish-web-${VERSION}"
+          mkdir -p "dist/$name"
+          cp -r out/server out/web out/package.json LICENSE "dist/$name/"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asset-web
           path: |
             dist/*.tar.gz
             dist/*.sha256
           if-no-files-found: error
 
   # Creates the GitHub release for the tag (notes come from the CHANGELOG
-  # section for the version) and attaches the binaries. Waits for the images so
-  # a release page never points at images that failed to publish. On a forced
+  # section for the version) and attaches the binaries and the web bundle. Waits
+  # for the images so a release page never points at images that failed to
+  # publish. Artifacts to attach are named `asset-*`; build-push-action uploads
+  # its own build-record artifacts, so the pattern must not be `*`. On a forced
   # rerun the existing release keeps its notes and the assets are replaced.
   github-release:
     name: GitHub release
-    needs: [tag, publish, binaries]
+    needs: [tag, publish, binaries, web-bundle]
     if: needs.tag.outputs.release == 'true' || inputs.force == true
     runs-on: ubuntu-latest
     permissions:
@@ -222,7 +274,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          pattern: binary-*
+          pattern: asset-*
           path: dist
           merge-multiple: true
 

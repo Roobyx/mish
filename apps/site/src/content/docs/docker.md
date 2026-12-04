@@ -5,6 +5,10 @@ description: Read-only container, image and volume sizes, mounts and live stats.
 
 mish talks to the Docker Engine API **read-only** — only `GET` requests, never a mutation.
 
+The integration is optional. The socket proxy is only needed for the Docker views; scanning and
+every other view work without it. To run without it, remove the `docker-socket-proxy` service, set
+`MISH_DOCKER=false`, and remove `DOCKER_HOST` and `depends_on` from `mish`.
+
 ## What is collected
 
 | Source                                | Data                                                         |

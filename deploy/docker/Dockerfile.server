@@ -41,6 +41,16 @@ RUN bun run --filter '@mish/api-types' test \
 RUN bun run --filter '@mish/server' build \
  && bun run --filter '@mish/web' build
 
+# ---- Export: the built server + web client, for GitHub release assets ----
+# Not part of the image (like `core-binary`). Mirrors the /app layout of the
+# runtime stage: the server reads ../package.json for its version, so
+# package.json sits next to server/. Must stay above `runtime` so the image
+# remains the default (last) target.
+FROM scratch AS web-bundle
+COPY --from=js-build /src/apps/server/dist /server
+COPY --from=js-build /src/apps/server/package.json /package.json
+COPY --from=js-build /src/apps/web/dist /web
+
 # ---- Stage 3: runtime ----
 FROM oven/bun:1.4.2-alpine AS runtime
 RUN addgroup -S mish && adduser -S -G mish -h /app mish

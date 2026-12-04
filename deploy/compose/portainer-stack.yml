@@ -59,6 +59,11 @@ services:
     restart: unless-stopped
 
   # GET-only Docker socket proxy. POST=0 blocks every mutating method.
+  # Optional: only needed for the Docker views (container, image and volume sizes,
+  # mounts, live stats). Scanning and every other view work without it. To drop
+  # it, remove this service, set MISH_DOCKER=false, and remove DOCKER_HOST and
+  # depends_on from the mish service. Rootless Podman/Docker has no
+  # /var/run/docker.sock, so there the Docker views are unavailable either way.
   docker-socket-proxy:
     image: tecnativa/docker-socket-proxy:v0.5.0
     environment:

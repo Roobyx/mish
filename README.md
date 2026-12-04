@@ -109,6 +109,14 @@ Docker Compose is the supported path. Run the published images, or clone and bui
 the API server, the web client and the docs site locally. Either way the host filesystem is mounted
 read-only at `/host` and Docker is reached through a GET-only socket proxy.
 
+> [!NOTE]
+> The `docker-socket-proxy` service is optional. It only feeds the Docker views (container, image
+> and volume sizes, mounts and live stats); scanning and every other view work without it. To run
+> without it, remove the service, set `MISH_DOCKER=false`, and remove `DOCKER_HOST` and
+> `depends_on` from `mish`. The same goes for `mish-site`, which only serves the docs. On
+> rootless Podman or Docker there is no `/var/run/docker.sock` to proxy, so the Docker views are
+> unavailable either way. See [Docker integration](#docker-integration).
+
 ```bash
 git clone https://github.com/Roobyx/mish.git
 cd mish
@@ -262,6 +270,97 @@ built-in proxy is not used: the app publishes host ports and an external reverse
 under `/app/`. Set `MISH_ALLOWED_HOSTS` to the public hostname (or `*` behind a proxy that rewrites
 `Host`), and keep `MISH_TRUST_PROXY=true` only when a trusted proxy sets the forwarding headers.
 
+### Bare metal
+
+mish runs without containers too, but the [release binary](#download-the-binary) alone is not
+enough for the web UI. That binary is the Rust core: scanner, CLI, `tui` and the `daemon`. The UI on
+port 9543 is served by the Bun API server, which also serves the built Svelte client and supervises
+the daemon. You need [Bun](https://bun.sh), the `mish` binary, and the server and web client.
+
+Releases after 1.21.3 attach the built server and web client as `mish-web-<version>.tar.gz`. It
+runs on Bun, so one archive covers every architecture:
+
+```bash
+VERSION=1.22.0   # the same version as your binary
+curl -fsSLO "https://github.com/Roobyx/mish/releases/download/v${VERSION}/mish-web-${VERSION}.tar.gz"
+curl -fsSLO "https://github.com/Roobyx/mish/releases/download/v${VERSION}/mish-web-${VERSION}.tar.gz.sha256"
+sha256sum -c "mish-web-${VERSION}.tar.gz.sha256"
+sudo mkdir -p /opt/mish
+sudo tar -xzf "mish-web-${VERSION}.tar.gz" -C /opt/mish --strip-components=1
+```
+
+The archive holds `server/` (the bundled API server, no `node_modules` needed), `web/` (the
+client) and `package.json`, the same layout as `/app` in the image. For older releases, or to
+build it yourself, run this in a checkout of the matching tag and use `apps/server/dist` and
+`apps/web/dist` instead:
+
+```bash
+bun install --frozen-lockfile
+bun run --filter '@mish/server' build
+bun run --filter '@mish/web' build
+```
+
+Start the server and point it at the binary. It spawns `mish daemon` itself and restarts it if it
+exits:
+
+```bash
+MISH_DATA_DIR="$HOME/.local/share/mish" \
+MISH_ROOTS=/ \
+MISH_CORE_BIN=/usr/local/bin/mish \
+MISH_CORE_SOCKET=/tmp/mish.sock \
+MISH_WEB_DIR=/opt/mish/web \
+bun run /opt/mish/server/index.js
+```
+
+Then open <http://127.0.0.1:9543>. Things to check when it does not work:
+
+- **`MISH_WEB_DIR` is required for the UI.** Without it the server still starts and answers
+  `/api/v1/*`, but there is no web client to load.
+- **`MISH_ROOTS` must list what you want to scan.** It is a comma-separated allowlist; when it is
+  empty, every scan from the UI is rejected.
+- **CLI scans and the UI share snapshots only through the data directory.** Pass the same path
+  as `mish scan --data-dir` and `MISH_DATA_DIR`.
+- **The default bind is loopback and needs no token.** For `MISH_BIND=0.0.0.0:9543`, also set
+  `MISH_ALLOWED_HOSTS` to the hostname you browse with; a token is generated into
+  `$MISH_DATA_DIR/auth-token` unless `MISH_AUTH_TOKEN` is set. See [LAN access](#lan-access).
+- **Permissions follow the user running the server.** A full-filesystem scan needs root or
+  `CAP_DAC_READ_SEARCH`; otherwise unreadable directories are reported as scan errors.
+- **Docker views are off by default.** `MISH_DOCKER=true` makes the core read `DOCKER_HOST` or
+  `/var/run/docker.sock` directly, without the GET-only proxy the compose stack uses. Rootless
+  Docker and Podman report the views as unavailable.
+
+To keep it running, a systemd unit along these lines works. It grants the one capability a
+full scan needs instead of running as root:
+
+```ini
+# /etc/systemd/system/mish.service
+[Unit]
+Description=mish disk-space analyzer
+After=network.target
+
+[Service]
+User=mish
+WorkingDirectory=/opt/mish
+Environment=MISH_DATA_DIR=/var/lib/mish
+Environment=MISH_ROOTS=/
+Environment=MISH_CORE_BIN=/usr/local/bin/mish
+Environment=MISH_CORE_SOCKET=/run/mish/mish.sock
+Environment=MISH_WEB_DIR=/opt/mish/web
+ExecStart=/usr/local/bin/bun run /opt/mish/server/index.js
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=true
+StateDirectory=mish
+RuntimeDirectory=mish
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+If you only need to browse results, the binary has a terminal UI that needs none of this:
+`mish tui --view treemap --data-dir ./data`.
+
 ### Requirements
 
 - Linux is the primary target and has the fast path. The portable scanner builds on macOS and
@@ -319,7 +418,8 @@ accepts `--json`.
 
 Every [GitHub release](https://github.com/Roobyx/mish/releases/latest) ships static Linux binaries
 (musl, no dependencies) for `amd64` and `arm64`, each with a `.sha256` checksum. They are the same
-build the Docker image runs. To install one on a server:
+build the Docker image runs. The binary is the CLI, `tui` and daemon only; the web UI also needs the
+API server and web client, see [Bare metal](#bare-metal). To install one on a server:
 
 ```bash
 VERSION=1.21.3   # the release you want
@@ -416,7 +516,8 @@ breaking change rather than a silent one.
 
 ## Docker integration
 
-Docker support is optional and read-only. The app never mounts `docker.sock`; it talks to a proxy
+Docker support is optional and read-only. You only need the socket proxy if you want the Docker
+views; everything else works without it. The app never mounts `docker.sock`; it talks to a proxy
 that allows GET requests only.
 
 ```yaml

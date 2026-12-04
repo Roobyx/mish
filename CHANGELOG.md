@@ -8,9 +8,19 @@ All notable changes to mish are documented here. Newest entries first.
   new `core-binary` stage of the server Dockerfile (the same musl build and test gate the image
   uses) for `linux/amd64` and `linux/arm64`, creates the GitHub release with the CHANGELOG notes
   and attaches `mish-<version>-linux-<arch>.tar.gz` plus `.sha256` checksums (#3).
+- **Releases ship the built server and web client.** A `web-bundle` stage of the server Dockerfile
+  exports `server/`, `web/` and `package.json` (the image's `/app` layout), and the release attaches
+  them as `mish-web-<version>.tar.gz` with a checksum, so the web UI runs on bare metal with Bun
+  and the CLI binary. The image itself is unchanged.
 
 ### Documentation
 - README and the installation page document downloading the binary.
+- **Bare-metal install.** README and the installation page explain that the binary does not serve
+  the web UI, and how to run the API server and web client without containers, including a systemd
+  unit. The from-source steps now set `MISH_WEB_DIR`, without which the server serves only the API.
+- **The Docker socket proxy and the docs site are marked optional** in the README, the docs and
+  every compose file: the proxy only feeds the Docker views, and rootless Podman/Docker has no
+  socket to proxy.
 
 ## [1.21.3] - 2026-11-25
 ### Site
