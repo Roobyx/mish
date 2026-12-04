@@ -291,14 +291,8 @@ sudo tar -xzf "mish-web-${VERSION}.tar.gz" -C /opt/mish --strip-components=1
 
 The archive holds `server/` (the bundled API server, no `node_modules` needed), `web/` (the
 client) and `package.json`, the same layout as `/app` in the image. For older releases, or to
-build it yourself, run this in a checkout of the matching tag and use `apps/server/dist` and
-`apps/web/dist` instead:
-
-```bash
-bun install --frozen-lockfile
-bun run --filter '@mish/server' build
-bun run --filter '@mish/web' build
-```
+build everything yourself, see [Build from source](#build-from-source) and use `apps/server/dist`
+and `apps/web/dist` in place of `/opt/mish/server` and `/opt/mish/web`.
 
 Start the server and point it at the binary. It spawns `mish daemon` itself and restarts it if it
 exits:
@@ -360,6 +354,54 @@ WantedBy=multi-user.target
 
 If you only need to browse results, the binary has a terminal UI that needs none of this:
 `mish tui --view treemap --data-dir ./data`.
+
+### Build from source
+
+To build every part yourself, for a release that has no archive or to run a modified checkout, you
+need `git`, [Rust](https://rustup.rs) and [Bun](https://bun.sh). `rust-toolchain.toml` pins the Rust
+version, so `rustup` installs the right toolchain on the first `cargo` call.
+
+```bash
+git clone https://github.com/Roobyx/mish.git && cd mish
+git checkout v1.22.0               # a release tag, or stay on main for the latest
+
+# Rust core: the mish binary
+cargo build --release --locked --bin mish
+
+# API server and web client
+bun install --frozen-lockfile
+bun run --filter '@mish/server' build
+bun run --filter '@mish/web' build
+```
+
+| Part | Output |
+| --- | --- |
+| `mish` binary (scanner, CLI, `tui`, `daemon`) | `target/release/mish` |
+| API server | `apps/server/dist/` (`index.js`) |
+| Web client | `apps/web/dist/` |
+
+The server reads its version from `apps/server/package.json`, so keep that file next to the
+`dist/` folder if you copy the server elsewhere. Then run it as in [Bare metal](#bare-metal), with
+your own paths:
+
+```bash
+MISH_DATA_DIR="$HOME/.local/share/mish" \
+MISH_ROOTS=/ \
+MISH_CORE_BIN="$PWD/target/release/mish" \
+MISH_CORE_SOCKET=/tmp/mish.sock \
+MISH_WEB_DIR="$PWD/apps/web/dist" \
+bun run apps/server/dist/index.js
+```
+
+Notes:
+
+- The release binaries are static musl builds made inside the Docker image. A plain
+  `cargo build` links against your system's libc instead; it runs on your machine but is not the
+  same artefact.
+- The web client is built to serve at the origin root. To serve it under a sub-path such as
+  `/app/` behind a reverse proxy, set `MISH_WEB_BASE=/app/` for the web build.
+- The Docker image runs the Rust and TypeScript test suites while building. Run them yourself with
+  `cargo test --workspace` and `bun run test` (see [Development](#development)).
 
 ### Requirements
 
@@ -432,8 +474,8 @@ sudo install "mish-${VERSION}-linux-${ARCH}/mish" /usr/local/bin/mish
 mish --version
 ```
 
-To build it yourself instead, run `cargo build --release --bin mish` in a checkout; the binary lands
-in `target/release/mish`. A running container also has it at `/usr/local/bin/mish`
+To build it yourself instead, see [Build from source](#build-from-source); the binary lands in
+`target/release/mish`. A running container also has it at `/usr/local/bin/mish`
 (`docker compose exec mish mish --help`).
 
 ### Usage

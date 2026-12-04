@@ -20,6 +20,8 @@ All notable changes to mish are documented here. Newest entries first.
 - **Bare-metal install.** README and the installation page explain that the binary does not serve
   the web UI, and how to run the API server and web client without containers, including a systemd
   unit. The from-source steps now set `MISH_WEB_DIR`, without which the server serves only the API.
+- **Build-from-source guide.** README has one place that builds the `mish` binary, the API server
+  and the web client from a checkout, with prerequisites, output paths and a run command.
 - **The Docker socket proxy and the docs site are marked optional** in the README, the docs and
   every compose file: the proxy only feeds the Docker views, and rootless Podman/Docker has no
   socket to proxy.
