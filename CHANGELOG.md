@@ -3,6 +3,8 @@
 All notable changes to mish are documented here. Newest entries first.
 
 ## [Unreleased]
+
+## [1.22.0] - 2026-12-04
 ### Tooling
 - **Releases ship standalone CLI binaries.** The release workflow exports the `mish` binary from a
   new `core-binary` stage of the server Dockerfile (the same musl build and test gate the image
@@ -21,6 +23,10 @@ All notable changes to mish are documented here. Newest entries first.
 - **The Docker socket proxy and the docs site are marked optional** in the README, the docs and
   every compose file: the proxy only feeds the Docker views, and rootless Podman/Docker has no
   socket to proxy.
+
+### Version updates
+- Root, `@mish/web`, `@mish/server`, `@mish/site`, `@mish/api-types` and the Cargo workspace
+  1.21.3 → 1.22.0.
 
 ## [1.21.3] - 2026-11-25
 ### Site
