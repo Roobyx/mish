@@ -52,6 +52,8 @@ export interface SplitRect {
   width: number;
   paddingLeft?: number;
   paddingRight?: number;
+  /** In right-to-left layouts the tree pane sits on the left. */
+  rtl?: boolean;
 }
 
 /** Share implied by dragging the divider to `clientX` inside the split content box. */
@@ -59,5 +61,6 @@ export function treeShareFromPointer(clientX: number, rect: SplitRect): number {
   const left = rect.left + (rect.paddingLeft ?? 0);
   const width = rect.width - (rect.paddingLeft ?? 0) - (rect.paddingRight ?? 0);
   if (!(width > 0)) return DEFAULT_TREE_SHARE;
-  return clampTreeShare((left + width - clientX) / width);
+  const share = rect.rtl ? (clientX - left) / width : (left + width - clientX) / width;
+  return clampTreeShare(share);
 }

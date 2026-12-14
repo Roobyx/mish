@@ -141,7 +141,7 @@
     color: var(--text);
     font: inherit;
     font-size: 0.78rem;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 
@@ -195,7 +195,7 @@
 
   .share {
     flex: 1;
-    text-align: right;
+    text-align: end;
   }
 
   .track {

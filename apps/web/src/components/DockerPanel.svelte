@@ -744,7 +744,7 @@
   .toggle-group button {
     padding: 0.2rem 0.55rem;
     border: none;
-    border-right: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+    border-inline-end: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
     background: none;
     color: var(--muted);
     font: inherit;
@@ -754,7 +754,7 @@
   }
 
   .toggle-group button:last-child {
-    border-right: none;
+    border-inline-end: none;
   }
 
   .toggle-group button.active {
@@ -853,7 +853,7 @@
     color: var(--muted);
     font-size: 0.68rem;
     letter-spacing: 0.05em;
-    text-align: left;
+    text-align: start;
     text-transform: uppercase;
   }
 
@@ -871,7 +871,7 @@
 
   th.num,
   td.num {
-    text-align: right;
+    text-align: end;
     font-variant-numeric: tabular-nums;
   }
 

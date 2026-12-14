@@ -239,7 +239,7 @@
     background: none;
     color: var(--text);
     font: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 
@@ -298,7 +298,7 @@
     flex: none;
     align-items: center;
     gap: 0.4rem;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   .sys-badge {

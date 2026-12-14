@@ -174,7 +174,7 @@
   .menu {
     position: absolute;
     top: calc(100% + 0.4rem);
-    right: 0;
+    inset-inline-end: 0;
     z-index: 60;
     display: flex;
     flex-direction: column;
@@ -230,7 +230,7 @@
     background: none;
     color: var(--text);
     font: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 

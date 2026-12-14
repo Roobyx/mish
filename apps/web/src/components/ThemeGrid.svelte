@@ -68,7 +68,7 @@
     background: var(--panel-2);
     color: var(--text);
     font: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition:
       border-color 120ms ease,

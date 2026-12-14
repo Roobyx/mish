@@ -618,7 +618,7 @@
   .facts dd {
     margin: 0;
     overflow-wrap: anywhere;
-    text-align: right;
+    text-align: end;
     font-variant-numeric: tabular-nums;
   }
 

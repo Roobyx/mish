@@ -57,7 +57,7 @@
   import type { ColorMode } from "./lib/color.js";
   import { fileTypeLabel, groupOfExtension } from "./lib/file-types.js";
   import { formatAgo, formatBytes, formatNumber, formatPercent } from "./lib/format.js";
-  import { t } from "./lib/i18n/state.svelte.js";
+  import { isRtl, t } from "./lib/i18n/state.svelte.js";
   import type { IconName } from "./lib/icons.js";
   import { type MishReport, reportTypeLabel } from "./lib/report.js";
   import {
@@ -311,6 +311,7 @@
       width: rect.width,
       paddingLeft: Number.parseFloat(style.paddingLeft) || 0,
       paddingRight: Number.parseFloat(style.paddingRight) || 0,
+      rtl: style.direction === "rtl",
     });
   }
 
@@ -327,7 +328,8 @@
   }
 
   function handleTreeResizerKeydown(event: KeyboardEvent): void {
-    const step = event.shiftKey ? 0.08 : 0.02;
+    // The tree pane trails the divider, so the arrow that widens it flips with direction.
+    const step = (event.shiftKey ? 0.08 : 0.02) * (isRtl() ? -1 : 1);
     if (event.key === "ArrowLeft") {
       event.preventDefault();
       persistTreeShare(treeShare + step);
@@ -1480,7 +1482,7 @@
     flex-direction: column;
     width: var(--sidebar-w);
     min-height: 0;
-    border-right: 1px solid var(--border);
+    border-inline-end: 1px solid var(--border);
     background: var(--sidebar);
   }
 
@@ -1516,7 +1518,7 @@
 
   .sidebar-brand .sidebar-close {
     display: none;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   .sidebar-nav {
@@ -1556,7 +1558,7 @@
     color: var(--muted);
     font: inherit;
     font-size: 0.79rem;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition:
       background 120ms ease,
@@ -1594,7 +1596,7 @@
   }
 
   .nav-badge {
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: 0.05rem 0.35rem;
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -1730,7 +1732,7 @@
   }
 
   .kbd-inline {
-    margin-left: 0.15rem;
+    margin-inline-start: 0.15rem;
   }
 
   .action {
@@ -2220,7 +2222,7 @@
 
   .toast {
     position: fixed;
-    right: 1rem;
+    inset-inline-end: 1rem;
     bottom: 2.6rem;
     z-index: 90;
     max-width: min(28rem, calc(100vw - 2rem));
@@ -2250,14 +2252,20 @@
   @media (max-width: 900px) {
     .sidebar {
       position: fixed;
-      inset: 0 auto 0 0;
+      inset-block: 0;
+      inset-inline-start: 0;
       width: min(18rem, 86vw);
       transform: translateX(-102%);
       transition: transform 180ms ease;
       box-shadow: var(--shadow-lg);
     }
 
-    .sidebar.open {
+    :global([dir="rtl"]) .sidebar {
+      transform: translateX(102%);
+    }
+
+    .sidebar.open,
+    :global([dir="rtl"]) .sidebar.open {
       transform: translateX(0);
     }
 

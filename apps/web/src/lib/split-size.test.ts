@@ -77,6 +77,13 @@ describe("dragging the divider", () => {
     expect(treeShareFromPointer(contentLeft, rect)).toBe(MAX_TREE_SHARE);
   });
 
+  test("measures from the left edge in right-to-left layouts", () => {
+    const rtl = { ...rect, rtl: true };
+    expect(treeShareFromPointer(contentLeft + contentWidth * 0.4, rtl)).toBeCloseTo(0.4);
+    expect(treeShareFromPointer(contentLeft, rtl)).toBe(MIN_TREE_SHARE);
+    expect(treeShareFromPointer(contentRight, rtl)).toBe(MAX_TREE_SHARE);
+  });
+
   test("falls back when the content box has no width", () => {
     expect(treeShareFromPointer(0, { left: 0, width: 0 })).toBe(DEFAULT_TREE_SHARE);
   });

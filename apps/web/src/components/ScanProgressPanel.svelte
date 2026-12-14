@@ -75,7 +75,7 @@
 <style>
   .toasts {
     position: fixed;
-    right: 1rem;
+    inset-inline-end: 1rem;
     bottom: 1rem;
     z-index: 50;
     display: flex;
@@ -108,7 +108,7 @@
   }
 
   .state {
-    margin-left: auto;
+    margin-inline-start: auto;
     color: var(--muted);
     font-size: 0.7rem;
     text-transform: uppercase;

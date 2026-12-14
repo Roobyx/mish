@@ -109,7 +109,7 @@
       {:else}
         <ol class="rows">
           {#each flat.rows as row, index (index)}
-            <li class="row" style="padding-left: {row.depth * 14 + 4}px">
+            <li class="row" style="padding-inline-start: {row.depth * 14 + 4}px">
               <span class="name" title={row.node.name}>{row.node.name}</span>
               <span class="kind">{kindLabel(row.node)}</span>
               <span class="size">{formatBytes(row.node.size)}</span>
@@ -254,7 +254,7 @@
     gap: 0.6rem;
     padding-top: 0.16rem;
     padding-bottom: 0.16rem;
-    padding-right: 0.35rem;
+    padding-inline-end: 0.35rem;
     border-radius: 5px;
     font-size: 0.75rem;
   }

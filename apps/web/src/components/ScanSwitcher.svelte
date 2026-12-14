@@ -169,7 +169,7 @@
   }
 
   .chevron {
-    margin-left: 0.1rem;
+    margin-inline-start: 0.1rem;
     color: var(--muted);
     transition: transform 120ms ease;
   }
@@ -224,7 +224,7 @@
   .menu {
     position: absolute;
     top: calc(100% + 0.35rem);
-    left: 0;
+    inset-inline-start: 0;
     z-index: 30;
     display: flex;
     flex-direction: column;
@@ -252,7 +252,7 @@
     background: none;
     color: var(--text);
     font: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 
@@ -303,8 +303,8 @@
     }
 
     .menu {
-      right: 0;
-      left: auto;
+      inset-inline-end: 0;
+      inset-inline-start: auto;
       width: min(22rem, 88vw);
     }
   }

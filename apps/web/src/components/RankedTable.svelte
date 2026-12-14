@@ -176,7 +176,7 @@
   }
 
   function indent(depth: number): string {
-    return `padding-left: ${depth * INDENT + 4}px`;
+    return `padding-inline-start: ${depth * INDENT + 4}px`;
   }
 
   function tintOf(node: NodeRecord): string {
@@ -376,7 +376,7 @@
     padding: 0;
     border-bottom: 1px solid var(--border);
     background: var(--panel);
-    text-align: left;
+    text-align: start;
   }
 
   thead th.chev {
@@ -433,7 +433,7 @@
 
   th.num button,
   td.num {
-    text-align: right;
+    text-align: end;
     font-variant-numeric: tabular-nums;
   }
 
@@ -505,6 +505,10 @@
     transform: rotate(90deg);
   }
 
+  :global([dir="rtl"]) .chev-button[aria-expanded="true"] .chev-icon {
+    transform: rotate(-90deg);
+  }
+
   .chev-button:hover {
     background: var(--border);
     color: var(--text);
@@ -524,7 +528,7 @@
     color: var(--text);
     font: inherit;
     font-size: 0.8rem;
-    text-align: left;
+    text-align: start;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

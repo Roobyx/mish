@@ -392,6 +392,6 @@
 
   .form .state.err {
     margin: 0;
-    text-align: left;
+    text-align: start;
   }
 </style>

@@ -9,10 +9,14 @@
   }
 
   let { name, size = 16, stroke = 2, class: className = "" }: Props = $props();
+
+  // Horizontal arrows point the reading direction, so they mirror in RTL locales.
+  const directional = $derived(name === "chevron-left" || name === "chevron-right");
 </script>
 
 <svg
   class={className}
+  class:flip-rtl={directional}
   width={size}
   height={size}
   viewBox="0 0 24 24"
@@ -164,3 +168,9 @@
     <path d="M12 9v4M12 17h.01" />
   {/if}
 </svg>
+
+<style>
+  :global([dir="rtl"]) .flip-rtl {
+    transform: scaleX(-1);
+  }
+</style>

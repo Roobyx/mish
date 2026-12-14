@@ -53,7 +53,7 @@
     background: none;
     color: var(--accent);
     font: inherit;
-    text-align: left;
+    text-align: start;
     text-overflow: ellipsis;
     white-space: nowrap;
     cursor: pointer;

@@ -571,7 +571,7 @@
   }
 
   .badge {
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: 0.12rem 0.45rem;
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -715,7 +715,7 @@
     font-size: 0.66rem;
     font-weight: 600;
     letter-spacing: 0.05em;
-    text-align: left;
+    text-align: start;
     text-transform: uppercase;
   }
 
@@ -805,7 +805,7 @@
 
   .num {
     font-variant-numeric: tabular-nums;
-    text-align: right;
+    text-align: end;
   }
 
   .row-actions {
@@ -815,7 +815,7 @@
   }
 
   td:last-child {
-    text-align: right;
+    text-align: end;
   }
 
   .empty {
@@ -923,7 +923,7 @@
     background: var(--panel-2);
     color: var(--text);
     font: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 

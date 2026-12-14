@@ -225,7 +225,7 @@
     color: var(--text);
     font: inherit;
     font-size: 0.8rem;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 

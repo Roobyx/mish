@@ -235,7 +235,7 @@
     color: var(--muted);
     font-size: 0.68rem;
     letter-spacing: 0.05em;
-    text-align: left;
+    text-align: start;
     text-transform: uppercase;
   }
 
@@ -269,7 +269,7 @@
 
   th.num,
   td.num {
-    text-align: right;
+    text-align: end;
     font-variant-numeric: tabular-nums;
   }
 

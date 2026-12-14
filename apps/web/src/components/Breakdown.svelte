@@ -96,6 +96,6 @@
 
   .size {
     min-width: 4.5rem;
-    text-align: right;
+    text-align: end;
   }
 </style>
