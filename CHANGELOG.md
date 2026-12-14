@@ -4,6 +4,40 @@ All notable changes to mish are documented here. Newest entries first.
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-14
+### Web UI
+- **The web UI speaks 13 languages.** English (US and UK), German, Spanish, French, Brazilian
+  Portuguese, Indonesian, Japanese, Simplified Chinese, Hindi, Bengali, Arabic and Urdu. The
+  language follows the browser and can be changed under Settings → Appearance; the choice is kept
+  in this browser. Each language loads on demand, so English users download nothing extra.
+- Numbers, dates, relative times and percentages follow the chosen language. Byte units stay
+  `B`/`KB`/`MB`.
+- Known server error codes are shown in the chosen language; for core errors the server's own
+  detail follows in parentheses. "How to fix" links open the docs page in the same language.
+- **Right-to-left layout for Arabic and Urdu.** The shell, panels, tables, menus, the mobile
+  drawer and the tree/view split mirror; charts keep their geometry, and paths stay left-to-right.
+- Script-specific system font stacks for Japanese, Chinese, Hindi, Bengali, Arabic and Urdu
+  (Nastaliq first). No fonts are bundled.
+- Drive cards read "scanned" instead of "scann".
+
+### Site
+- **The landing page and docs are translated into the same languages.** English stays at `/`;
+  other languages live under `/de/`, `/ja/` and so on, with a language switcher (works without
+  JavaScript), `hreflang` alternates, per-language canonical URLs and sitemap entries. Starlight's
+  own UI strings are supplied for Bengali and Urdu, which Starlight does not ship.
+- Arabic and Urdu pages use a right-to-left layout; code, commands and the treemap demo stay
+  left-to-right.
+- The install terminal on the landing page shows each command on its own line again.
+
+### Documentation
+- CONTRIBUTING has a Translations section: where each language's text lives, placeholder and
+  plural rules, and the rule that a change to English UI text or docs updates every language in
+  the same pull request. Translation fixes from native speakers are welcome.
+
+### Version updates
+- Root, `@mish/web`, `@mish/server`, `@mish/site`, `@mish/api-types` and the Cargo workspace
+  1.22.0 → 1.23.0.
+
 ## [1.22.0] - 2026-12-04
 ### Tooling
 - **Releases ship standalone CLI binaries.** The release workflow exports the `mish` binary from a
