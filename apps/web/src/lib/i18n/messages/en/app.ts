@@ -90,9 +90,9 @@ export default {
     body: "Start a read-only scan to explore disk usage on this host.",
   },
   explore: {
-    colourMode: "Colour mode",
-    colourBySize: "Colour tiles by size",
-    colourByExtension: "Colour tiles by extension",
+    colourMode: "Color mode",
+    colourBySize: "Color tiles by size",
+    colourByExtension: "Color tiles by extension",
     size: "Size",
     extension: "Extension",
     loadingView: "Loading view",

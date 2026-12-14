@@ -3,5 +3,5 @@ export default {
   running: "Running",
   completed: "Completed",
   failed: "Failed",
-  cancelled: "Cancelled",
+  cancelled: "Canceled",
 } as const;

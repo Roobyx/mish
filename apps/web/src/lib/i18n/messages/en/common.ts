@@ -9,7 +9,7 @@ export default {
   close: "Close",
   closeDialog: "Close dialog",
   howToFix: "How to fix",
-  selected: "{count} selected",
+  selected: { one: "{count} selected", other: "{count} selected" },
   files: { one: "{count} file", other: "{count} files" },
   dirs: { one: "{count} dir", other: "{count} dirs" },
   items: { one: "{count} item", other: "{count} items" },

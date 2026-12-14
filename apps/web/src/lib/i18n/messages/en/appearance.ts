@@ -5,7 +5,7 @@ export default {
   themes: {
     obsidian: "Near-black surfaces with a teal accent.",
     midnight: "Deep navy surfaces with a cool blue accent.",
-    nord: "Muted arctic blue-grey with frost accents.",
+    nord: "Muted arctic blue-gray with frost accents.",
     amber: "Warm charcoal with a golden accent.",
     paper: "Warm light theme with a burnt-orange accent.",
     terminal: "Monochrome black and phosphor green.",
