@@ -17,8 +17,9 @@ import type {
   TilesResponse,
   VolumeInfo,
 } from "@mish/api-types";
+import { localizeDocsUrl } from "./docs-link.js";
 import errors from "./i18n/messages/en/errors.js";
-import { t } from "./i18n/state.svelte.js";
+import { locale, t } from "./i18n/state.svelte.js";
 
 const BASE = `${import.meta.env.BASE_URL}api/v1`;
 const TOKEN_KEY = "mish.token";
@@ -115,7 +116,8 @@ export function errorMessage(error: unknown): string {
 
 /** Docs link attached by the server, when there is one. */
 export function errorDocs(error: unknown): string | undefined {
-  return error instanceof ApiError ? error.docs : undefined;
+  if (!(error instanceof ApiError) || !error.docs) return undefined;
+  return localizeDocsUrl(error.docs, locale());
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

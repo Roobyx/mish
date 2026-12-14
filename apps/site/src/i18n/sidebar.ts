@@ -10,19 +10,22 @@ export type SidebarGroup = "gettingStarted" | "usingMish" | "reference";
 
 export const sidebarLabels: Record<LocaleCode, Record<SidebarGroup, string>> = {
   en: { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  // TODO(translate): the blocks below are English placeholders.
   "en-gb": { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  de: { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  es: { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  fr: { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  "pt-br": { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  id: { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  ja: { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  "zh-cn": { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  hi: { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  bn: { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  ar: { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
-  ur: { gettingStarted: "Getting started", usingMish: "Using mish", reference: "Reference" },
+  de: { gettingStarted: "Erste Schritte", usingMish: "mish verwenden", reference: "Referenz" },
+  es: { gettingStarted: "Primeros pasos", usingMish: "Uso de mish", reference: "Referencia" },
+  fr: { gettingStarted: "Prise en main", usingMish: "Utiliser mish", reference: "Référence" },
+  "pt-br": {
+    gettingStarted: "Primeiros passos",
+    usingMish: "Usando o mish",
+    reference: "Referência",
+  },
+  id: { gettingStarted: "Memulai", usingMish: "Menggunakan mish", reference: "Referensi" },
+  ja: { gettingStarted: "はじめに", usingMish: "mish の使い方", reference: "リファレンス" },
+  "zh-cn": { gettingStarted: "快速入门", usingMish: "使用 mish", reference: "参考" },
+  hi: { gettingStarted: "शुरुआत करें", usingMish: "mish का उपयोग", reference: "संदर्भ" },
+  bn: { gettingStarted: "শুরু করা", usingMish: "mish ব্যবহার", reference: "রেফারেন্স" },
+  ar: { gettingStarted: "البدء", usingMish: "استخدام mish", reference: "المرجع" },
+  ur: { gettingStarted: "آغاز", usingMish: "mish کا استعمال", reference: "حوالہ" },
 };
 
 /** Starlight sidebar group: English label plus `translations` keyed by BCP-47 tag. */
