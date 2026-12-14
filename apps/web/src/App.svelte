@@ -37,8 +37,8 @@
   import SchedulesPanel from "./components/SchedulesPanel.svelte";
   import SettingsPanel from "./components/SettingsPanel.svelte";
   import Spinner from "./components/Spinner.svelte";
-import Sunburst from "./components/Sunburst.svelte";
-import Treemap from "./components/Treemap.svelte";
+  import Sunburst from "./components/Sunburst.svelte";
+  import Treemap from "./components/Treemap.svelte";
   import {
     errorDocs,
     errorMessage,
@@ -56,7 +56,8 @@ import Treemap from "./components/Treemap.svelte";
   import type { HistogramDim } from "./lib/api.js";
   import type { ColorMode } from "./lib/color.js";
   import { fileTypeLabel, groupOfExtension } from "./lib/file-types.js";
-  import { formatAgo, formatBytes } from "./lib/format.js";
+  import { formatAgo, formatBytes, formatNumber, formatPercent } from "./lib/format.js";
+  import { t } from "./lib/i18n/state.svelte.js";
   import type { IconName } from "./lib/icons.js";
   import { type MishReport, reportTypeLabel } from "./lib/report.js";
   import {
@@ -102,125 +103,50 @@ import Treemap from "./components/Treemap.svelte";
 
   interface ViewDef {
     id: ViewId;
-    label: string;
     icon: IconName;
-    hint: string;
   }
 
   const VIEWS: ViewDef[] = [
-    {
-      id: "dashboard",
-      label: "Drives",
-      icon: "hard-drive",
-      hint: "Host filesystems and their newest snapshots",
-    },
-    {
-      id: "treemap",
-      label: "Treemap",
-      icon: "treemap",
-      hint: "Area-proportional map of the current scope",
-    },
-    {
-      id: "sunburst",
-      label: "Sunburst",
-      icon: "pie-chart",
-      hint: "Radial hierarchy of the current scope",
-    },
-    {
-      id: "icicle",
-      label: "Icicle",
-      icon: "layers",
-      hint: "Layered hierarchy of the current scope",
-    },
-    {
-      id: "bubble",
-      label: "Bubble",
-      icon: "bubbles",
-      hint: "Packed bubbles for the current scope",
-    },
-    {
-      id: "bars",
-      label: "Bars",
-      icon: "bar-chart",
-      hint: "Largest items in the current scope",
-    },
-    {
-      id: "histogram",
-      label: "Histogram",
-      icon: "activity",
-      hint: "Size distribution across the scope",
-    },
-    {
-      id: "heatmap",
-      label: "Heatmap",
-      icon: "grid",
-      hint: "Directory density across the scope",
-    },
-    {
-      id: "extensions",
-      label: "Extensions",
-      icon: "file",
-      hint: "Space used by file type",
-    },
-    {
-      id: "age",
-      label: "Age",
-      icon: "clock",
-      hint: "Space by modification age",
-    },
-    {
-      id: "owners",
-      label: "Owners",
-      icon: "users",
-      hint: "Space by file owner",
-    },
-    {
-      id: "docker",
-      label: "Docker",
-      icon: "box",
-      hint: "Read-only container footprint",
-    },
-    {
-      id: "duplicates",
-      label: "Duplicates",
-      icon: "copy",
-      hint: "Repeated files and the space they waste",
-    },
-    {
-      id: "diff",
-      label: "Diff",
-      icon: "git-compare",
-      hint: "Compare two snapshots",
-    },
-    {
-      id: "schedules",
-      label: "Schedules",
-      icon: "calendar",
-      hint: "Recurring scans",
-    },
+    { id: "dashboard", icon: "hard-drive" },
+    { id: "treemap", icon: "treemap" },
+    { id: "sunburst", icon: "pie-chart" },
+    { id: "icicle", icon: "layers" },
+    { id: "bubble", icon: "bubbles" },
+    { id: "bars", icon: "bar-chart" },
+    { id: "histogram", icon: "activity" },
+    { id: "heatmap", icon: "grid" },
+    { id: "extensions", icon: "file" },
+    { id: "age", icon: "clock" },
+    { id: "owners", icon: "users" },
+    { id: "docker", icon: "box" },
+    { id: "duplicates", icon: "copy" },
+    { id: "diff", icon: "git-compare" },
+    { id: "schedules", icon: "calendar" },
   ];
 
+  type GroupId = "overview" | "analyze" | "insights" | "operate";
+
   interface NavGroup {
-    label: string;
+    id: GroupId;
     items: ViewDef[];
   }
 
   const NAV_GROUPS: NavGroup[] = [
-    { label: "Overview", items: VIEWS.filter((entry) => entry.id === "dashboard") },
+    { id: "overview", items: VIEWS.filter((entry) => entry.id === "dashboard") },
     {
-      label: "Analyze",
+      id: "analyze",
       items: VIEWS.filter((entry) =>
         ["treemap", "sunburst", "icicle", "bubble", "bars"].includes(entry.id),
       ),
     },
     {
-      label: "Insights",
+      id: "insights",
       items: VIEWS.filter((entry) =>
         ["histogram", "heatmap", "extensions", "age", "owners"].includes(entry.id),
       ),
     },
     {
-      label: "Operate",
+      id: "operate",
       items: VIEWS.filter((entry) =>
         ["docker", "duplicates", "diff", "schedules"].includes(entry.id),
       ),
@@ -338,30 +264,17 @@ import Treemap from "./components/Treemap.svelte";
   }
 
   function viewDef(id: ViewId): ViewDef {
-    if (id === "settings") {
-      return {
-        id,
-        label: "Settings",
-        icon: "settings",
-        hint: "Runtime status, snapshots and appearance",
-      };
-    }
-    return (
-      VIEWS.find((entry) => entry.id === id) ?? {
-        id,
-        label: id,
-        icon: "file",
-        hint: "",
-      }
-    );
+    if (id === "settings") return { id, icon: "settings" };
+    return VIEWS.find((entry) => entry.id === id) ?? { id, icon: "file" };
   }
 
   const currentDef = $derived(viewDef(view));
   const currentGroup = $derived(
     view === "settings"
-      ? "System"
-      : (NAV_GROUPS.find((group) => group.items.some((entry) => entry.id === view))?.label ??
-        "Overview"),
+      ? t("app.groups.system")
+      : t(
+          `app.groups.${NAV_GROUPS.find((group) => group.items.some((entry) => entry.id === view))?.id ?? "overview"}`,
+        ),
   );
   const activeTheme = $derived(themeById(theme));
 
@@ -517,15 +430,18 @@ import Treemap from "./components/Treemap.svelte";
   );
 
   const viewSummary = $derived.by(() => {
-    if (view === "dashboard") return `${scans.length} snapshots`;
-    if (view === "treemap") return `${formatBytes(totalBytes)}${truncated ? " · truncated" : ""}`;
+    if (view === "dashboard") return t("common.snapshots", { count: scans.length });
+    if (view === "treemap") {
+      const size = formatBytes(totalBytes);
+      return truncated ? t("app.summary.truncated", { size }) : size;
+    }
     if (isHierarchyView) return tree ? formatBytes(tree.size) : "—";
-    if (view === "bars") return `${topNodes.length} nodes`;
-    if (view === "docker") return "containers";
-    if (view === "duplicates") return "duplicate files";
-    if (view === "diff") return "snapshot diff";
-    if (view === "schedules") return "cron jobs";
-    return `${histogram.length} buckets`;
+    if (view === "bars") return t("app.summary.nodes", { count: topNodes.length });
+    if (view === "docker") return t("app.summary.containers");
+    if (view === "duplicates") return t("app.summary.duplicateFiles");
+    if (view === "diff") return t("app.summary.snapshotDiff");
+    if (view === "schedules") return t("app.summary.cronJobs");
+    return t("app.summary.buckets", { count: histogram.length });
   });
 
   /** Extensions breakdown rows, narrowed to the chosen file-type group. */
@@ -537,9 +453,11 @@ import Treemap from "./components/Treemap.svelte";
 
   const breakdownTitle = $derived.by(() => {
     if (view === "extensions") {
-      return extGroup === null ? "Extensions" : `Extensions · ${fileTypeLabel(extGroup)}`;
+      return extGroup === null
+        ? t("app.breakdown.extensions")
+        : t("app.breakdown.extensionsGroup", { group: fileTypeLabel(extGroup) });
     }
-    return view === "age" ? "Age" : "Owners";
+    return view === "age" ? t("app.breakdown.age") : t("app.breakdown.owners");
   });
 
   const scopePathIds = $derived.by(() => scopePath.map((crumb) => crumb.id));
@@ -954,7 +872,7 @@ import Treemap from "./components/Treemap.svelte";
   <p class="state err" role="alert">
     {errorMessage(value)}
     {#if errorDocs(value)}
-      <a class="error-fix" href={errorDocs(value)} target="_blank" rel="noreferrer">How to fix</a>
+      <a class="error-fix" href={errorDocs(value)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
     {/if}
   </p>
 {/snippet}
@@ -965,35 +883,35 @@ import Treemap from "./components/Treemap.svelte";
       <Logo size={32} />
       <div class="brand-text">
         <strong>mish</strong>
-        <span>disk analyzer</span>
+        <span>{t("app.tagline")}</span>
       </div>
       <button
         type="button"
         class="icon-button sidebar-close"
-        aria-label="Close navigation"
+        aria-label={t("app.nav.close")}
         onclick={() => (sidebarOpen = false)}
       >
         <Icon name="x" size={16} />
       </button>
     </div>
 
-    <nav class="sidebar-nav" aria-label="Views">
-      {#each NAV_GROUPS as group (group.label)}
+    <nav class="sidebar-nav" aria-label={t("app.nav.views")}>
+      {#each NAV_GROUPS as group (group.id)}
         <div class="nav-group">
-          <span class="nav-label">{group.label}</span>
+          <span class="nav-label">{t(`app.groups.${group.id}`)}</span>
           {#each group.items as entry (entry.id)}
             <button
               type="button"
               class="nav-item"
               class:active={view === entry.id}
               aria-current={view === entry.id ? "page" : undefined}
-              title={entry.hint}
+              title={t(`app.views.${entry.id}.hint`)}
               onclick={() => go(entry.id)}
             >
               <span class="nav-icon"><Icon name={entry.icon} size={16} /></span>
-              <span class="nav-text">{entry.label}</span>
+              <span class="nav-text">{t(`app.views.${entry.id}.label`)}</span>
               {#if entry.id === "docker"}
-                <span class="nav-badge">RO</span>
+                <span class="nav-badge">{t("app.nav.readOnlyBadge")}</span>
               {/if}
             </button>
           {/each}
@@ -1010,7 +928,7 @@ import Treemap from "./components/Treemap.svelte";
         onclick={() => go("settings")}
       >
         <span class="nav-icon"><Icon name="settings" size={16} /></span>
-        <span class="nav-text">Settings</span>
+        <span class="nav-text">{t("app.views.settings.label")}</span>
       </button>
     </div>
   </aside>
@@ -1019,7 +937,7 @@ import Treemap from "./components/Treemap.svelte";
     <button
       type="button"
       class="sidebar-scrim"
-      aria-label="Close navigation"
+      aria-label={t("app.nav.close")}
       onclick={() => (sidebarOpen = false)}
     ></button>
   {/if}
@@ -1030,14 +948,14 @@ import Treemap from "./components/Treemap.svelte";
         <button
           type="button"
           class="icon-button menu-toggle"
-          aria-label="Open navigation"
+          aria-label={t("app.nav.open")}
           onclick={() => (sidebarOpen = true)}
         >
           <Icon name="menu" size={17} />
         </button>
         <div class="page-id">
           <span class="eyebrow">{currentGroup}</span>
-          <span class="page-name">{currentDef.label}</span>
+          <span class="page-name">{t(`app.views.${currentDef.id}.label`)}</span>
         </div>
       </div>
 
@@ -1068,8 +986,8 @@ import Treemap from "./components/Treemap.svelte";
           class:active={searchOpen}
           disabled={!selectedId}
           aria-pressed={searchOpen}
-          aria-label="Search"
-          title="Search (Ctrl K)"
+          aria-label={t("app.header.search")}
+          title={t("app.header.searchHint")}
           onclick={toggleSearch}
         >
           <Icon name="search" size={16} />
@@ -1077,7 +995,7 @@ import Treemap from "./components/Treemap.svelte";
         </button>
         <button type="button" class="action primary new-scan" onclick={openLauncher}>
           <Icon name="plus" size={15} />
-          <span class="btn-label">New scan</span>
+          <span class="btn-label">{t("app.header.newScan")}</span>
         </button>
       </div>
     </header>
@@ -1088,13 +1006,13 @@ import Treemap from "./components/Treemap.svelte";
           <div class="panel-head">
             <div class="panel-title">
               <span class="panel-icon"><Icon name="search" size={15} /></span>
-              <h2>Search</h2>
+              <h2>{t("app.header.search")}</h2>
               <span class="kbd kbd-inline">Ctrl K</span>
             </div>
             <button
               type="button"
               class="icon-button"
-              aria-label="Close search"
+              aria-label={t("app.header.closeSearch")}
               onclick={() => (searchOpen = false)}
             >
               <Icon name="x" size={16} />
@@ -1108,43 +1026,42 @@ import Treemap from "./components/Treemap.svelte";
         <main class="page page-dashboard">
           <div class="page-head">
             <p class="subtitle">
-              Host filesystems mounted read-only, with the newest snapshot for each. Scans never
-              modify the files they read.
+              {t("app.dashboard.subtitle")}
             </p>
           </div>
 
           <div class="stat-grid">
             <article class="stat">
-              <span class="stat-label">Filesystems</span>
-              <strong>{drives.length}</strong>
-              <span class="stat-meta">{formatBytes(totalCapacity)} total capacity</span>
+              <span class="stat-label">{t("app.dashboard.filesystems")}</span>
+              <strong>{formatNumber(drives.length)}</strong>
+              <span class="stat-meta">{t("app.dashboard.totalCapacity", { size: formatBytes(totalCapacity) })}</span>
             </article>
             <article class="stat">
-              <span class="stat-label">Snapshots</span>
-              <strong>{completedScans.length}</strong>
+              <span class="stat-label">{t("app.dashboard.snapshots")}</span>
+              <strong>{formatNumber(completedScans.length)}</strong>
               <span class="stat-meta">
                 {#if scans.length > completedScans.length}
-                  {scans.length - completedScans.length} in progress
+                  {t("app.dashboard.inProgress", { count: scans.length - completedScans.length })}
                 {:else}
-                  all complete
+                  {t("app.dashboard.allComplete")}
                 {/if}
               </span>
             </article>
             <article class="stat">
-              <span class="stat-label">Latest index</span>
+              <span class="stat-label">{t("app.dashboard.latestIndex")}</span>
               <strong>{newestCompleted ? formatBytes(newestCompleted.bytesAlloc) : "—"}</strong>
               <span class="stat-meta">
                 {#if newestCompleted}
                   {formatAgo(timestampOf(newestCompleted))}
                 {:else}
-                  no snapshot yet
+                  {t("app.dashboard.noSnapshotYet")}
                 {/if}
               </span>
             </article>
             <article class="stat">
-              <span class="stat-label">Coverage</span>
-              <strong>{coveredDriveCount}/{drives.length}</strong>
-              <span class="stat-meta">filesystems with a snapshot</span>
+              <span class="stat-label">{t("app.dashboard.coverage")}</span>
+              <strong>{t("app.dashboard.coverageValue", { covered: coveredDriveCount, total: drives.length })}</strong>
+              <span class="stat-meta">{t("app.dashboard.coverageMeta")}</span>
             </article>
           </div>
 
@@ -1152,7 +1069,7 @@ import Treemap from "./components/Treemap.svelte";
             <div class="panel-head">
               <div class="panel-title">
                 <span class="panel-icon"><Icon name="hard-drive" size={15} /></span>
-                <h2>Mounted drives</h2>
+                <h2>{t("app.dashboard.mountedDrives")}</h2>
               </div>
               <div class="panel-tools">
                 <span class="pill">{viewSummary}</span>
@@ -1193,9 +1110,9 @@ import Treemap from "./components/Treemap.svelte";
         <main class="page page-solo">
           <div class="page-head">
             <p class="subtitle">
-              Container, image, volume and mount footprint. Every call is read-only.
+              {t("app.docker.subtitle")}
             </p>
-            <span class="pill">read-only</span>
+            <span class="pill">{t("app.docker.readOnly")}</span>
           </div>
           <section class="panel panel-fill">
             <div class="view-host">
@@ -1211,13 +1128,13 @@ import Treemap from "./components/Treemap.svelte";
                 <div class="panel-head">
                   <div class="panel-title">
                     <span class="panel-icon"><Icon name="layers" size={15} /></span>
-                    <h2>Container overlay tree</h2>
+                    <h2>{t("app.docker.overlayTree")}</h2>
                   </div>
                   <button
                     type="button"
                     class="icon-button"
                     onclick={() => (sideTreeNodeId = null)}
-                    aria-label="Close tree panel"
+                    aria-label={t("app.docker.closeTree")}
                   >
                     <Icon name="x" size={16} />
                   </button>
@@ -1226,7 +1143,7 @@ import Treemap from "./components/Treemap.svelte";
                   {#if sideTreeNodeId !== null && tree && (tree.children ?? []).length > 0}
                     <Icicle root={tree} onselect={() => (sideTreeNodeId = null)} />
                   {:else if sideTreeNodeId !== null}
-                    <p class="state">No tree data available for this node.</p>
+                    <p class="state">{t("app.docker.noTreeData")}</p>
                   {/if}
                 </div>
               </section>
@@ -1236,7 +1153,7 @@ import Treemap from "./components/Treemap.svelte";
       {:else if view === "schedules"}
         <main class="page page-solo">
           <div class="page-head">
-            <p class="subtitle">Run recurring read-only scans on a cron expression.</p>
+            <p class="subtitle">{t("app.schedules.subtitle")}</p>
             <span class="pill">{viewSummary}</span>
           </div>
           <section class="panel panel-fill">
@@ -1249,7 +1166,7 @@ import Treemap from "./components/Treemap.svelte";
         <main class="page page-solo">
           <div class="page-head">
             <p class="subtitle">
-              Files that repeat within the current scope, and the space they waste.
+              {t("app.duplicates.subtitle")}
             </p>
             <span class="pill">{viewSummary}</span>
           </div>
@@ -1262,7 +1179,7 @@ import Treemap from "./components/Treemap.svelte";
       {:else if view === "diff" && selectedId}
         <main class="page page-solo">
           <div class="page-head">
-            <p class="subtitle">Compare the selected snapshot against a baseline.</p>
+            <p class="subtitle">{t("app.diff.subtitle")}</p>
             <span class="pill">{viewSummary}</span>
           </div>
           <section class="panel panel-fill">
@@ -1275,11 +1192,11 @@ import Treemap from "./components/Treemap.svelte";
         <main class="empty-main">
           <section class="empty-card">
             <Logo size={48} />
-            <h2>No snapshot selected</h2>
-            <p>Start a read-only scan to explore disk usage on this host.</p>
+            <h2>{t("app.empty.title")}</h2>
+            <p>{t("app.empty.body")}</p>
             <button type="button" class="action primary" onclick={openLauncher}>
               <Icon name="plus" size={15} />
-              New scan
+              {t("app.header.newScan")}
             </button>
           </section>
         </main>
@@ -1303,31 +1220,31 @@ import Treemap from "./components/Treemap.svelte";
                   <DriveStats drive={activeDrive} />
                 </div>
                 {#if view === "treemap"}
-                  <div class="segmented" role="group" aria-label="Colour mode">
+                  <div class="segmented" role="group" aria-label={t("app.explore.colourMode")}>
                     <button
                       type="button"
                       class:active={colorMode === "size"}
-                      title="Colour tiles by size"
+                      title={t("app.explore.colourBySize")}
                       onclick={() => (colorMode = "size")}
                     >
                       <Icon name="pie-chart" size={12} />
-                      Size
+                      {t("app.explore.size")}
                     </button>
                     <button
                       type="button"
                       class:active={colorMode === "ext"}
-                      title="Colour tiles by extension"
+                      title={t("app.explore.colourByExtension")}
                       onclick={() => (colorMode = "ext")}
                     >
                       <Icon name="file" size={12} />
-                      Extension
+                      {t("app.explore.extension")}
                     </button>
                   </div>
                 {/if}
                 {#if loading || tileBusy}
-                  <span class="busy" role="status" aria-label="Loading view">
-                    <Spinner size={12} label="Loading view" />
-                    <span>Loading…</span>
+                  <span class="busy" role="status" aria-label={t("app.explore.loadingView")}>
+                    <Spinner size={12} label={t("app.explore.loadingView")} />
+                    <span>{t("app.explore.loading")}</span>
                   </span>
                 {/if}
                 <span class="pill">{viewSummary}</span>
@@ -1336,22 +1253,22 @@ import Treemap from "./components/Treemap.svelte";
             <div class="view-host" class:stacked={view === "extensions"} bind:this={treemapHost}>
               {#if view === "treemap"}
                 {#if loading && tiles.length === 0}
-                  <p class="state" role="status" aria-label="Loading tiles">
-                    <Spinner size={16} label="Loading tiles" />
-                    <span>Loading tiles…</span>
+                  <p class="state" role="status" aria-label={t("app.explore.loadingTiles")}>
+                    <Spinner size={16} label={t("app.explore.loadingTiles")} />
+                    <span>{t("app.explore.loadingTilesEllipsis")}</span>
                   </p>
                 {:else if error}
                   {@render errorLine(error)}
                 {:else if tiles.length === 0}
-                  <p class="state">No tiles in {scopeLabel}.</p>
+                  <p class="state">{t("app.explore.noTiles", { scope: scopeLabel })}</p>
                 {:else}
                   <Treemap {tiles} {colorMode} onselect={openTile} />
                 {/if}
               {:else if isHierarchyView}
                 {#if viewLoading}
-                  <p class="state" role="status" aria-label="Loading hierarchy">
-                    <Spinner size={16} label="Loading hierarchy" />
-                    <span>Loading hierarchy…</span>
+                  <p class="state" role="status" aria-label={t("app.explore.loadingHierarchy")}>
+                    <Spinner size={16} label={t("app.explore.loadingHierarchy")} />
+                    <span>{t("app.explore.loadingHierarchyEllipsis")}</span>
                   </p>
                 {:else if viewError}
                   {@render errorLine(viewError)}
@@ -1365,60 +1282,60 @@ import Treemap from "./components/Treemap.svelte";
                       <Bubble root={tree} onselect={openHierarchy} />
                     {/if}
                   {:else}
-                    <p class="state">No children in {scopeLabel}.</p>
+                    <p class="state">{t("app.explore.noChildren", { scope: scopeLabel })}</p>
                   {/if}
                 {:else}
-                  <p class="state">No children in {scopeLabel}.</p>
+                  <p class="state">{t("app.explore.noChildren", { scope: scopeLabel })}</p>
                 {/if}
               {:else if view === "bars"}
                 {#if viewLoading}
-                  <p class="state" role="status" aria-label="Loading nodes">
-                    <Spinner size={16} label="Loading nodes" />
-                    <span>Loading nodes…</span>
+                  <p class="state" role="status" aria-label={t("app.explore.loadingNodes")}>
+                    <Spinner size={16} label={t("app.explore.loadingNodes")} />
+                    <span>{t("app.explore.loadingNodesEllipsis")}</span>
                   </p>
                 {:else if viewError}
                   {@render errorLine(viewError)}
                 {:else if topNodes.length === 0}
-                  <p class="state">No nodes in {scopeLabel}.</p>
+                  <p class="state">{t("app.explore.noNodes", { scope: scopeLabel })}</p>
                 {:else}
                   <Bars items={topNodes} onselect={openNode} />
                 {/if}
               {:else if view === "heatmap"}
                 {#if viewLoading}
-                  <p class="state" role="status" aria-label="Loading heatmap">
-                    <Spinner size={16} label="Loading heatmap" />
-                    <span>Loading heatmap…</span>
+                  <p class="state" role="status" aria-label={t("app.explore.loadingHeatmap")}>
+                    <Spinner size={16} label={t("app.explore.loadingHeatmap")} />
+                    <span>{t("app.explore.loadingHeatmapEllipsis")}</span>
                   </p>
                 {:else if viewError}
                   {@render errorLine(viewError)}
                 {:else if heatmapData}
                   <Heatmap heatmap={heatmapData} />
                 {:else}
-                  <p class="state">No data in {scopeLabel}.</p>
+                  <p class="state">{t("app.explore.noData", { scope: scopeLabel })}</p>
                 {/if}
               {:else if view === "histogram"}
                 {#if viewLoading}
-                  <p class="state" role="status" aria-label="Loading histogram">
-                    <Spinner size={16} label="Loading histogram" />
-                    <span>Loading histogram…</span>
+                  <p class="state" role="status" aria-label={t("app.explore.loadingHistogram")}>
+                    <Spinner size={16} label={t("app.explore.loadingHistogram")} />
+                    <span>{t("app.explore.loadingHistogramEllipsis")}</span>
                   </p>
                 {:else if viewError}
                   {@render errorLine(viewError)}
                 {:else if histogram.length === 0}
-                  <p class="state">No data in {scopeLabel}.</p>
+                  <p class="state">{t("app.explore.noData", { scope: scopeLabel })}</p>
                 {:else}
                   <Histogram items={histogram} />
                 {/if}
               {:else if view === "extensions"}
                 {#if viewLoading}
-                  <p class="state" role="status" aria-label="Loading breakdown">
-                    <Spinner size={16} label="Loading breakdown" />
-                    <span>Loading breakdown…</span>
+                  <p class="state" role="status" aria-label={t("app.explore.loadingBreakdown")}>
+                    <Spinner size={16} label={t("app.explore.loadingBreakdown")} />
+                    <span>{t("app.explore.loadingBreakdownEllipsis")}</span>
                   </p>
                 {:else if viewError}
                   {@render errorLine(viewError)}
                 {:else if histogram.length === 0}
-                  <p class="state">No data in {scopeLabel}.</p>
+                  <p class="state">{t("app.explore.noData", { scope: scopeLabel })}</p>
                 {:else}
                   <FileTypes
                     items={histogram}
@@ -1426,21 +1343,21 @@ import Treemap from "./components/Treemap.svelte";
                     onselect={(group) => (extGroup = group)}
                   />
                   {#if extItems.length === 0}
-                    <p class="state">No files of this type in {scopeLabel}.</p>
+                    <p class="state">{t("app.explore.noFilesOfType", { scope: scopeLabel })}</p>
                   {:else}
                     <Breakdown items={extItems} title={breakdownTitle} />
                   {/if}
                 {/if}
               {:else}
                 {#if viewLoading}
-                  <p class="state" role="status" aria-label="Loading breakdown">
-                    <Spinner size={16} label="Loading breakdown" />
-                    <span>Loading breakdown…</span>
+                  <p class="state" role="status" aria-label={t("app.explore.loadingBreakdown")}>
+                    <Spinner size={16} label={t("app.explore.loadingBreakdown")} />
+                    <span>{t("app.explore.loadingBreakdownEllipsis")}</span>
                   </p>
                 {:else if viewError}
                   {@render errorLine(viewError)}
                 {:else if histogram.length === 0}
-                  <p class="state">No data in {scopeLabel}.</p>
+                  <p class="state">{t("app.explore.noData", { scope: scopeLabel })}</p>
                 {:else}
                   <Breakdown items={histogram} title={breakdownTitle} />
                 {/if}
@@ -1453,13 +1370,13 @@ import Treemap from "./components/Treemap.svelte";
             class:dragging={resizingTree}
             role="slider"
             aria-orientation="vertical"
-            aria-label="Tree panel width"
+            aria-label={t("app.explore.treeWidth")}
             aria-valuemin={Math.round(MIN_TREE_SHARE * 100)}
             aria-valuemax={Math.round(MAX_TREE_SHARE * 100)}
             aria-valuenow={Math.round(treeShare * 100)}
-            aria-valuetext={`${Math.round(treeShare * 100)}%`}
+            aria-valuetext={formatPercent(treeShare * 100, 0)}
             tabindex="0"
-            title="Drag to resize the tree · double-click to reset"
+            title={t("app.explore.resizeHint")}
             onpointerdown={startTreeResize}
             onpointermove={moveTreeResize}
             onpointerup={endTreeResize}
@@ -1474,12 +1391,12 @@ import Treemap from "./components/Treemap.svelte";
             <div class="panel-head">
               <div class="panel-title">
                 <span class="panel-icon"><Icon name="list" size={15} /></span>
-                <h2>Tree</h2>
+                <h2>{t("app.explore.tree")}</h2>
               </div>
               <div class="panel-tools">
-                <span class="pill">{childTotal.toLocaleString()} items</span>
+                <span class="pill">{t("common.items", { count: childTotal })}</span>
                 {#if childBusy}
-                  <Spinner size={12} label="Loading items in scope" />
+                  <Spinner size={12} label={t("app.explore.loadingItems")} />
                 {/if}
               </div>
             </div>
@@ -1510,18 +1427,18 @@ import Treemap from "./components/Treemap.svelte";
   </div>
 
   {#if swhitching}
-    <div class="overlay" role="status" aria-label="Loading snapshot">
+    <div class="overlay" role="status" aria-label={t("app.loadingSnapshot")}>
       <div class="overlay-card">
-        <Spinner size={26} label="Loading snapshot" />
-        <span>Loading snapshot…</span>
+        <Spinner size={26} label={t("app.loadingSnapshot")} />
+        <span>{t("app.loadingSnapshotEllipsis")}</span>
       </div>
     </div>
   {/if}
 
   {#if launcherOpen}
     <Modal
-      title="New scan"
-      subtitle="Read-only scan of a host filesystem"
+      title={t("app.header.newScan")}
+      subtitle={t("app.launcher.subtitle")}
       onclose={() => (launcherOpen = false)}
     >
       <ScanLauncher oncreated={handleLauncherCreated} />
@@ -1530,8 +1447,8 @@ import Treemap from "./components/Treemap.svelte";
 
   {#if reportView}
     <Modal
-      title="Imported report"
-      subtitle={`${reportTypeLabel(reportView.type)} · ${reportView.view}`}
+      title={t("app.importedReport.title")}
+      subtitle={t("app.importedReport.subtitle", { type: reportTypeLabel(reportView.type), view: reportView.view })}
       onclose={() => (reportView = null)}
       wide
     >

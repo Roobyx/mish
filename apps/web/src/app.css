@@ -62,6 +62,58 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/*
+ * Script-specific system font stacks. No fonts are bundled: each stack lists the
+ * fonts shipped by Windows, macOS, Android and common Linux distributions. Han
+ * glyphs differ between Japanese and Chinese, so each gets its own stack.
+ */
+:root:lang(ja) {
+  --font-sans: ui-sans-serif, system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo",
+    "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+}
+
+:root:lang(zh-CN) {
+  --font-sans: ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei UI",
+    "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+}
+
+:root:lang(hi) {
+  --font-sans: ui-sans-serif, system-ui, "Nirmala UI", "Kohinoor Devanagari",
+    "Noto Sans Devanagari", "Segoe UI", Roboto, sans-serif;
+}
+
+:root:lang(bn) {
+  --font-sans: ui-sans-serif, system-ui, "Nirmala UI", "Kohinoor Bangla", "Noto Sans Bengali",
+    "Segoe UI", Roboto, sans-serif;
+}
+
+:root:lang(ar) {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma,
+    sans-serif;
+}
+
+/* Nastaliq is the expected Urdu style; Naskh fonts are the fallback where it is not installed. */
+:root:lang(ur) {
+  --font-sans: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting",
+    ui-sans-serif, system-ui, "Segoe UI", "Noto Sans Arabic", sans-serif;
+}
+
+/* Scripts with tall ascenders/descenders and stacked marks need more leading. */
+:root:lang(hi) body,
+:root:lang(bn) body,
+:root:lang(ar) body {
+  line-height: 1.6;
+}
+
+:root:lang(ur) body {
+  line-height: 1.9;
+}
+
+/* Letter-spaced uppercase labels are a Latin typographic device; other scripts have no case. */
+:root:not(:lang(en), :lang(de), :lang(es), :lang(fr), :lang(pt), :lang(id)) * {
+  letter-spacing: normal !important;
+}
+
 #app {
   height: 100%;
 }

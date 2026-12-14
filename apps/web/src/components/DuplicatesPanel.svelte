@@ -7,6 +7,7 @@
   import { errorDocs, errorMessage, getDuplicates } from "../lib/api.js";
   import { copyText } from "../lib/clipboard.js";
   import { formatBytes } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
 
   import Spinner from "./Spinner.svelte";
 
@@ -69,47 +70,47 @@
 
 <div class="duplicates">
   <div class="toolbar">
-    <div class="toggle" role="group" aria-label="Duplicate match mode">
+    <div class="toggle" role="group" aria-label={t("duplicates.matchMode")}>
       <button
         type="button"
         class:active={mode === "name+size"}
         onclick={() => (mode = "name+size")}
       >
-        name+size
+        {t("duplicates.modes.nameSize")}
       </button>
       <button
         type="button"
         class:active={mode === "name+size+mtime"}
         onclick={() => (mode = "name+size+mtime")}
       >
-        name+size+mtime
+        {t("duplicates.modes.nameSizeMtime")}
       </button>
     </div>
     {#if loading && groups.length > 0}
-      <span class="busy" role="status" aria-label="Scanning for duplicates">
-        <Spinner size={12} label="Scanning for duplicates" />
-        <span>Scanning…</span>
+      <span class="busy" role="status" aria-label={t("duplicates.scanningFor")}>
+        <Spinner size={12} label={t("duplicates.scanningFor")} />
+        <span>{t("duplicates.scanning")}</span>
       </span>
     {/if}
     <span class="muted summary">
-      {groups.length.toLocaleString()} groups · {formatBytes(totalWasted)} wasted
+      {t("duplicates.summary", { count: groups.length, wasted: formatBytes(totalWasted) })}
     </span>
   </div>
 
   {#if loading && groups.length === 0}
-    <p class="state" role="status" aria-label="Scanning for duplicates">
-      <Spinner size={16} label="Scanning for duplicates" />
-      <span>Scanning for duplicates…</span>
+    <p class="state" role="status" aria-label={t("duplicates.scanningFor")}>
+      <Spinner size={16} label={t("duplicates.scanningFor")} />
+      <span>{t("duplicates.scanningLong")}</span>
     </p>
   {:else if error}
     <p class="state err" role="alert">
       {errorMessage(error)}
       {#if errorDocs(error)}
-        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
       {/if}
     </p>
   {:else if groups.length === 0}
-    <p class="state">No duplicate files found in this scope.</p>
+    <p class="state">{t("duplicates.empty")}</p>
   {:else}
     <ul class="groups">
       {#each groups as group, index (index)}
@@ -121,25 +122,25 @@
             onclick={() => toggle(index)}
           >
             <span class="caret" aria-hidden="true">{expanded === index ? "▾" : "▸"}</span>
-            <span class="key" title={group.key}>{group.key}</span>
-            <span class="count">{group.count.toLocaleString()}×</span>
+            <span class="key" dir="ltr" title={group.key}>{group.key}</span>
+            <span class="count">{t("duplicates.count", { count: group.count })}</span>
             <span class="size">{formatBytes(group.size)}</span>
-            <span class="wasted">{formatBytes(group.wasted)} wasted</span>
+            <span class="wasted">{t("duplicates.wasted", { size: formatBytes(group.wasted) })}</span>
           </button>
           {#if expanded === index}
             <ul class="items">
               {#each group.items as item (item.id)}
                 <li>
-                  <span class="item-path" title={item.path ?? item.name}>{item.path ?? item.name}</span>
+                  <span class="item-path" dir="ltr" title={item.path ?? item.name}>{item.path ?? item.name}</span>
                   <button
                     type="button"
                     class="copy"
                     class:copied={copiedId === item.id}
                     onclick={() => void copyPath(item)}
-                    aria-label={copiedId === item.id ? "Copied path" : "Copy path"}
-                    title={copiedId === item.id ? "Copied" : "Copy path"}
+                    aria-label={copiedId === item.id ? t("duplicates.copiedPath") : t("duplicates.copyPath")}
+                    title={copiedId === item.id ? t("duplicates.copied") : t("duplicates.copyPath")}
                   >
-                    {copiedId === item.id ? "Copied" : "Copy"}
+                    {copiedId === item.id ? t("duplicates.copied") : t("duplicates.copy")}
                   </button>
                 </li>
               {/each}

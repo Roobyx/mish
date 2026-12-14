@@ -4,6 +4,7 @@
     DockerStats,
     ImageInfo,
     LocateMatch,
+    MountKind,
     VolumeInfo,
   } from "@mish/api-types";
   import { onMount } from "svelte";
@@ -18,7 +19,8 @@
     getDockerStats,
     getDockerVolumes,
   } from "../lib/api.js";
-  import { formatBytes, formatAgo, percent } from "../lib/format.js";
+  import { formatAgo, formatBytes, formatNumber, formatPercent, percent } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
 
   import Spinner from "./Spinner.svelte";
 
@@ -91,7 +93,29 @@
   }
 
   function repoLabel(image: ImageInfo): string {
-    return image.repoTags.length > 0 ? image.repoTags.join(", ") : "<none>";
+    return image.repoTags.length > 0 ? image.repoTags.join(", ") : t("docker.images.untagged");
+  }
+
+  const KNOWN_STATES = [
+    "created",
+    "running",
+    "paused",
+    "restarting",
+    "removing",
+    "exited",
+    "dead",
+  ] as const;
+  type KnownState = (typeof KNOWN_STATES)[number];
+
+  /** Docker reports states as lowercase words; unknown ones are shown verbatim. */
+  function stateLabel(state: string): string {
+    return (KNOWN_STATES as readonly string[]).includes(state)
+      ? t(`docker.states.${state as KnownState}`)
+      : state;
+  }
+
+  function mountKindLabel(kind: MountKind): string {
+    return t(`docker.mounts.kinds.${kind}`);
   }
 
   function reveal(mount: ContainerInfo["mounts"][number]): void {
@@ -160,11 +184,8 @@
 
 <div class="docker">
   <section class="block">
-    <h3>Locate a path or id</h3>
-    <p class="muted small">
-      Paste a host path or an id fragment (e.g. an overlay layer id) to find the container/stack
-      that owns it.
-    </p>
+    <h3>{t("docker.locate.title")}</h3>
+    <p class="muted small">{t("docker.locate.intro")}</p>
     <form
       class="locate"
       onsubmit={(event) => {
@@ -175,10 +196,10 @@
       <input
         type="text"
         bind:value={locateQuery}
-        placeholder="ff50410b4133… or /mnt/…"
-        aria-label="Path or id"
+        placeholder={t("docker.locate.placeholder")}
+        aria-label={t("docker.locate.inputLabel")}
       />
-      <button type="submit" disabled={locating}>{locating ? "…" : "Locate"}</button>
+      <button type="submit" disabled={locating}>{locating ? "…" : t("docker.locate.submit")}</button>
     </form>
     {#if locateMatches.length > 0}
       <ul class="matches">
@@ -186,19 +207,19 @@
           <li>
             <strong>{match.containerName}</strong>
             <span class="muted small">{match.kind}</span>
-            <span class="mono" title={match.path}>{match.path}</span>
+            <span class="mono" title={match.path} dir="ltr">{match.path}</span>
           </li>
         {/each}
       </ul>
     {:else if locateQuery.trim().length > 0 && !locating}
-      <p class="muted small">No container matches “{locateQuery}”.</p>
+      <p class="muted small">{t("docker.locate.noMatch", { query: locateQuery })}</p>
     {/if}
   </section>
 
   {#if loading && !isEmpty}
-    <p class="busy" role="status" aria-label="Refreshing Docker">
-      <Spinner size={12} label="Refreshing Docker" />
-      <span>Refreshing Docker…</span>
+    <p class="busy" role="status" aria-label={t("docker.refreshing")}>
+      <Spinner size={12} label={t("docker.refreshing")} />
+      <span>{t("docker.refreshingEllipsis")}</span>
     </p>
   {/if}
 
@@ -206,20 +227,23 @@
     <p class="state err" role="alert">
       {errorMessage(error)}
       {#if errorDocs(error)}
-        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
       {/if}
     </p>
   {:else if loading && isEmpty}
-    <p class="state" role="status" aria-label="Loading Docker">
-      <Spinner size={16} label="Loading Docker" />
-      <span>Loading Docker…</span>
+    <p class="state" role="status" aria-label={t("docker.loading")}>
+      <Spinner size={16} label={t("docker.loading")} />
+      <span>{t("docker.loadingEllipsis")}</span>
     </p>
   {:else}
     <section class="block">
       <div class="container-controls">
-        <h3>Containers <span class="muted">{containers.length}</span></h3>
+        <h3>
+          {t("docker.containers.title")}
+          <span class="muted">{formatNumber(containers.length)}</span>
+        </h3>
         <div class="container-toolbar">
-          <span class="toolbar-label" id="view-label">View</span>
+          <span class="toolbar-label" id="view-label">{t("docker.containers.view")}</span>
           <div class="toggle-group" role="group" aria-labelledby="view-label">
             <button
               type="button"
@@ -227,7 +251,7 @@
               onclick={() => (view = "cards")}
               aria-pressed={view === "cards"}
             >
-              Cards
+              {t("docker.containers.cards")}
             </button>
             <button
               type="button"
@@ -235,27 +259,27 @@
               onclick={() => (view = "table")}
               aria-pressed={view === "table"}
             >
-              Table
+              {t("docker.containers.table")}
             </button>
           </div>
-          <label class="toolbar-label" for="container-sort">Sort by</label>
+          <label class="toolbar-label" for="container-sort">{t("docker.containers.sortBy")}</label>
           <select id="container-sort" bind:value={sortBy}>
-            <option value="size">Size</option>
-            <option value="created">Date created</option>
-            <option value="state">Running state</option>
+            <option value="size">{t("docker.containers.sort.size")}</option>
+            <option value="created">{t("docker.containers.sort.created")}</option>
+            <option value="state">{t("docker.containers.sort.state")}</option>
           </select>
           <button
             type="button"
             class:desc={sortDir === "desc"}
             onclick={() => (sortDir = sortDir === "desc" ? "asc" : "desc")}
-            aria-label="Toggle sort direction"
+            aria-label={t("docker.containers.toggleSortDir")}
           >
             {sortDir === "desc" ? "▾" : "▴"}
           </button>
         </div>
       </div>
       {#if containers.length === 0}
-        <p class="muted small">No containers found. Docker may be unavailable.</p>
+        <p class="muted small">{t("docker.containers.empty")}</p>
       {:else if view === "cards"}
         <div class="cards">
           {#each sortedContainers as container (container.id)}
@@ -264,7 +288,7 @@
               <header>
                 <span class="name" title={container.displayName ?? container.name}>{container.displayName ?? container.name}</span>
                 <span class="state-pill" class:running={container.state === "running"}>
-                  {container.state}
+                  {stateLabel(container.state)}
                 </span>
               </header>
               <p class="image" title={container.image}>{container.image}</p>
@@ -276,23 +300,42 @@
                 </p>
               {/if}
               <dl>
-                <div><dt>RW</dt><dd>{formatBytes(container.sizeRw ?? 0)}</dd></div>
-                <div><dt>RootFS</dt><dd>{formatBytes(container.sizeRootFs ?? 0)}</dd></div>
-                <div><dt>Mounts</dt><dd>{container.mounts.length}</dd></div>
+                <div>
+                  <dt>{t("docker.containers.rw")}</dt>
+                  <dd>{formatBytes(container.sizeRw ?? 0)}</dd>
+                </div>
+                <div>
+                  <dt>{t("docker.containers.rootFs")}</dt>
+                  <dd>{formatBytes(container.sizeRootFs ?? 0)}</dd>
+                </div>
+                <div>
+                  <dt>{t("docker.containers.mounts")}</dt>
+                  <dd>{formatNumber(container.mounts.length)}</dd>
+                </div>
                 {#if container.created !== undefined}
-                  <div><dt>Created</dt><dd>{formatAgo(container.created / 1e6)}</dd></div>
+                  <div>
+                    <dt>{t("docker.containers.created")}</dt>
+                    <dd>{formatAgo(container.created / 1e6)}</dd>
+                  </div>
                 {/if}
               </dl>
               {#if sample}
                 <div class="card-meters">
                   <span class="meter">
-                    <span class="meter-label">CPU {sample.cpuPercent.toFixed(1)}%</span>
+                    <span class="meter-label">
+                      {t("docker.containers.cpu", { percent: formatPercent(sample.cpuPercent, 1) })}
+                    </span>
                     <span class="meter-track">
                       <span class="meter-fill cpu" style="width: {percent(sample.cpuPercent, 100)}%"></span>
                     </span>
                   </span>
                   <span class="meter">
-                    <span class="meter-label">MEM {formatBytes(sample.memUsed)} / {formatBytes(sample.memLimit)}</span>
+                    <span class="meter-label">
+                      {t("docker.containers.mem", {
+                        used: formatBytes(sample.memUsed),
+                        limit: formatBytes(sample.memLimit),
+                      })}
+                    </span>
                     <span class="meter-track">
                       <span class="meter-fill mem" style="width: {percent(sample.memUsed, sample.memLimit)}%"></span>
                     </span>
@@ -305,30 +348,30 @@
                     <button
                       type="button"
                       class="node-link"
-                      title="Explore overlay upper layer"
+                      title={t("docker.overlay.upperHint")}
                       onclick={() => void exploreOverlay(scanId, container.id, "upper")}
                     >
-                      Upper
+                      {t("docker.overlay.upper")}
                     </button>
                   {/if}
                   {#if container.overlayLower}
                     <button
                       type="button"
                       class="node-link"
-                      title="Explore overlay lower layers"
+                      title={t("docker.overlay.lowerHint")}
                       onclick={() => void exploreOverlay(scanId, container.id, "lower")}
                     >
-                      Lower
+                      {t("docker.overlay.lower")}
                     </button>
                   {/if}
                   {#if container.overlayMerged}
                     <button
                       type="button"
                       class="node-link"
-                      title="Explore merged overlay"
+                      title={t("docker.overlay.mergedHint")}
                       onclick={() => void exploreOverlay(scanId, container.id, "merged")}
                     >
-                      Merged
+                      {t("docker.overlay.merged")}
                     </button>
                   {/if}
                 </p>
@@ -341,16 +384,16 @@
           <table>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>State</th>
-                <th class="ellipsis" title="Image">Image</th>
-                <th class="num">Size RW</th>
-                <th class="num">Created</th>
-                <th class="num">Mounts</th>
-                <th class="num">CPU</th>
-                <th class="num">MEM</th>
+                <th>{t("docker.table.name")}</th>
+                <th>{t("docker.table.state")}</th>
+                <th class="ellipsis" title={t("docker.table.image")}>{t("docker.table.image")}</th>
+                <th class="num">{t("docker.table.sizeRw")}</th>
+                <th class="num">{t("docker.table.created")}</th>
+                <th class="num">{t("docker.table.mounts")}</th>
+                <th class="num">{t("docker.table.cpu")}</th>
+                <th class="num">{t("docker.table.mem")}</th>
                 {#if scanId}
-                  <th class="num">Overlay</th>
+                  <th class="num">{t("docker.table.overlay")}</th>
                 {/if}
               </tr>
             </thead>
@@ -363,7 +406,7 @@
                   </td>
                   <td>
                     <span class="state-pill" class:running={container.state === "running"}>
-                      {container.state}
+                      {stateLabel(container.state)}
                     </span>
                   </td>
                   <td class="ellipsis" title={container.image}>{container.image}</td>
@@ -375,8 +418,8 @@
                       —
                     {/if}
                   </td>
-                  <td class="num">{container.mounts.length}</td>
-                  <td class="num">{sample ? `${sample.cpuPercent.toFixed(1)}%` : "—"}</td>
+                  <td class="num">{formatNumber(container.mounts.length)}</td>
+                  <td class="num">{sample ? formatPercent(sample.cpuPercent, 1) : "—"}</td>
                   <td class="num">
                     {#if sample}
                       {formatBytes(sample.memUsed)}
@@ -390,10 +433,10 @@
                         <button
                           type="button"
                           class="node-link"
-                          title="Explore overlay upper layer"
+                          title={t("docker.overlay.upperHint")}
                           onclick={() => void exploreOverlay(scanId, container.id, "upper")}
                         >
-                          Upper
+                          {t("docker.overlay.upper")}
                         </button>
                       {:else}
                         —
@@ -402,20 +445,20 @@
                         <button
                           type="button"
                           class="node-link"
-                          title="Explore overlay lower layers"
+                          title={t("docker.overlay.lowerHint")}
                           onclick={() => void exploreOverlay(scanId, container.id, "lower")}
                         >
-                          Lower
+                          {t("docker.overlay.lower")}
                         </button>
                       {/if}
                       {#if container.overlayMerged}
                         <button
                           type="button"
                           class="node-link"
-                          title="Explore merged overlay"
+                          title={t("docker.overlay.mergedHint")}
                           onclick={() => void exploreOverlay(scanId, container.id, "merged")}
                         >
-                          Merged
+                          {t("docker.overlay.merged")}
                         </button>
                       {/if}
                       {#if !container.overlayUpper && !container.overlayLower && !container.overlayMerged}
@@ -432,18 +475,21 @@
     </section>
 
     <section class="block">
-      <h3>Images <span class="muted">{images.length}</span></h3>
+      <h3>
+        {t("docker.images.title")}
+        <span class="muted">{formatNumber(images.length)}</span>
+      </h3>
       {#if images.length === 0}
-        <p class="muted small">No images reported.</p>
+        <p class="muted small">{t("docker.images.empty")}</p>
       {:else}
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Repository</th>
-                <th class="num">Size</th>
-                <th class="num">Shared</th>
-                <th class="num">Containers</th>
+                <th>{t("docker.images.repository")}</th>
+                <th class="num">{t("docker.images.size")}</th>
+                <th class="num">{t("docker.images.shared")}</th>
+                <th class="num">{t("docker.images.containers")}</th>
               </tr>
             </thead>
             <tbody>
@@ -452,7 +498,7 @@
                   <td class="ellipsis" title={repoLabel(image)}>{repoLabel(image)}</td>
                   <td class="num">{formatBytes(image.size)}</td>
                   <td class="num">{formatBytes(image.sharedSize)}</td>
-                  <td class="num">{image.containers}</td>
+                  <td class="num">{formatNumber(image.containers)}</td>
                 </tr>
               {/each}
             </tbody>
@@ -462,18 +508,21 @@
     </section>
 
     <section class="block">
-      <h3>Volumes <span class="muted">{volumes.length}</span></h3>
+      <h3>
+        {t("docker.volumes.title")}
+        <span class="muted">{formatNumber(volumes.length)}</span>
+      </h3>
       {#if volumes.length === 0}
-        <p class="muted small">No volumes reported.</p>
+        <p class="muted small">{t("docker.volumes.empty")}</p>
       {:else}
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Driver</th>
-                <th class="num">Size</th>
-                <th class="num">Refs</th>
+                <th>{t("docker.volumes.name")}</th>
+                <th>{t("docker.volumes.driver")}</th>
+                <th class="num">{t("docker.volumes.size")}</th>
+                <th class="num">{t("docker.volumes.refs")}</th>
               </tr>
             </thead>
             <tbody>
@@ -482,7 +531,7 @@
                   <td class="ellipsis" title={volume.name}>{volume.name}</td>
                   <td>{volume.driver}</td>
                   <td class="num">{volume.size === undefined ? "—" : formatBytes(volume.size)}</td>
-                  <td class="num">{volume.refCount === undefined ? "—" : volume.refCount}</td>
+                  <td class="num">{volume.refCount === undefined ? "—" : formatNumber(volume.refCount)}</td>
                 </tr>
               {/each}
             </tbody>
@@ -492,39 +541,42 @@
     </section>
 
     <section class="block">
-      <h3>Mounts <span class="muted">{allMounts.length}</span></h3>
+      <h3>
+        {t("docker.mounts.title")}
+        <span class="muted">{formatNumber(allMounts.length)}</span>
+      </h3>
       {#if allMounts.length === 0}
-        <p class="muted small">No mounts reported.</p>
+        <p class="muted small">{t("docker.mounts.empty")}</p>
       {:else}
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Container</th>
-                <th>Kind</th>
-                <th>Source → Destination</th>
-                <th>Mode</th>
-                <th class="num">Node</th>
-                <th class="num">Size</th>
+                <th>{t("docker.mounts.container")}</th>
+                <th>{t("docker.mounts.kind")}</th>
+                <th>{t("docker.mounts.sourceDestination")}</th>
+                <th>{t("docker.mounts.mode")}</th>
+                <th class="num">{t("docker.mounts.node")}</th>
+                <th class="num">{t("docker.mounts.size")}</th>
               </tr>
             </thead>
             <tbody>
               {#each allMounts as mount (mountKey(mount))}
                 <tr>
                   <td class="ellipsis" title={mount.containerName}>{mount.containerName}</td>
-                  <td>{mount.kind}</td>
-                  <td class="ellipsis" title="{mount.source} → {mount.destination}">
+                  <td>{mountKindLabel(mount.kind)}</td>
+                  <td class="ellipsis" title="{mount.source} → {mount.destination}" dir="ltr">
                     <span class="src">{mount.source}</span>
                     <span class="arrow" aria-hidden="true">→</span>
                     <span class="dst">{mount.destination}</span>
                   </td>
-                  <td>{mount.readWrite ? "rw" : "ro"}</td>
+                  <td>{mount.readWrite ? t("docker.mounts.readWrite") : t("docker.mounts.readOnly")}</td>
                   <td class="num">
                     {#if mount.node !== undefined}
                       <button
                         type="button"
                         class="node-link"
-                        title="Reveal node #{mount.node}"
+                        title={t("docker.mounts.revealNode", { node: String(mount.node) })}
                         onclick={() => reveal(mount)}
                       >
                         {mount.node}

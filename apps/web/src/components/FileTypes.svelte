@@ -2,7 +2,8 @@
   import type { HistogramBucket } from "@mish/api-types";
 
   import { groupByFileType } from "../lib/file-types.js";
-  import { formatBytes, percent } from "../lib/format.js";
+  import { formatBytes, formatPercent, percent } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
 
   interface Props {
     items: HistogramBucket[];
@@ -28,10 +29,10 @@
 {#if groups.length > 0}
   <div class="file-types">
     <div class="head">
-      <h3>Main file types</h3>
-      <span class="muted">{formatBytes(total)} in scope</span>
+      <h3>{t("fileTypes.title")}</h3>
+      <span class="muted">{t("fileTypes.inScope", { size: formatBytes(total) })}</span>
       {#if selected !== null}
-        <button type="button" class="link" onclick={() => onselect(null)}>Clear filter</button>
+        <button type="button" class="link" onclick={() => onselect(null)}>{t("fileTypes.clearFilter")}</button>
       {/if}
     </div>
     <ul class="groups">
@@ -42,7 +43,11 @@
             class="group"
             class:active={selected === group.id}
             aria-pressed={selected === group.id}
-            title={`${group.label} · ${group.count.toLocaleString()} files · ${formatBytes(group.size)}`}
+            title={t("fileTypes.tooltip", {
+              label: group.label,
+              count: group.count,
+              size: formatBytes(group.size),
+            })}
             onclick={() => toggle(group.id)}
           >
             <span class="line">
@@ -54,8 +59,8 @@
               <span class="fill" style="width: {share(group.size)}%; background: {group.color}"></span>
             </span>
             <span class="line">
-              <span class="count">{group.count.toLocaleString()} files</span>
-              <span class="share">{share(group.size).toFixed(0)}%</span>
+              <span class="count">{t("common.files", { count: group.count })}</span>
+              <span class="share">{formatPercent(share(group.size), 0)}</span>
             </span>
           </button>
         </li>

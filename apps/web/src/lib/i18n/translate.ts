@@ -13,6 +13,17 @@ export interface PluralForms {
 
 export type Message = string | PluralForms;
 
+const PLURAL_CATEGORIES = new Set(["zero", "one", "two", "few", "many", "other"]);
+
+type PluralCategory = keyof PluralForms;
+
+/** True for an object whose keys are all CLDR categories, including `other`. */
+type IsPlural<T> = T extends { other: string }
+  ? Exclude<keyof T, PluralCategory> extends never
+    ? true
+    : false
+  : false;
+
 export interface MessageTree {
   [key: string]: Message | MessageTree;
 }
@@ -21,7 +32,7 @@ export interface MessageTree {
 export type Translation<T> = {
   [K in keyof T]: T[K] extends string
     ? string
-    : T[K] extends { other: string }
+    : IsPlural<T[K]> extends true
       ? PluralForms
       : Translation<T[K]>;
 };
@@ -30,24 +41,26 @@ export type Translation<T> = {
 export type PartialTranslation<T> = {
   [K in keyof T]?: T[K] extends string
     ? string
-    : T[K] extends { other: string }
+    : IsPlural<T[K]> extends true
       ? PluralForms
       : PartialTranslation<T[K]>;
 };
 
 /** Dotted path to every message leaf, e.g. `"settings.title"`. */
 export type MessageKey<T, Prefix extends string = ""> = {
-  [K in keyof T & string]: T[K] extends string | { other: string }
+  [K in keyof T & string]: T[K] extends string
     ? `${Prefix}${K}`
-    : MessageKey<T[K], `${Prefix}${K}.`>;
+    : IsPlural<T[K]> extends true
+      ? `${Prefix}${K}`
+      : MessageKey<T[K], `${Prefix}${K}.`>;
 }[keyof T & string];
 
 export type Params = Record<string, string | number>;
 
 export function isPlural(value: unknown): value is PluralForms {
-  return (
-    typeof value === "object" && value !== null && typeof (value as PluralForms).other === "string"
-  );
+  if (typeof value !== "object" || value === null) return false;
+  if (typeof (value as PluralForms).other !== "string") return false;
+  return Object.keys(value).every((key) => PLURAL_CATEGORIES.has(key));
 }
 
 export function lookup(tree: MessageTree | undefined, key: string): Message | undefined {

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from "../lib/i18n/state.svelte.js";
+
   interface Props {
     /** Diameter in CSS pixels. */
     size?: number;
@@ -6,7 +8,7 @@
     label?: string;
   }
 
-  let { size = 16, label = "Loading" }: Props = $props();
+  let { size = 16, label }: Props = $props();
 
   const stroke = $derived.by(() => Math.max(2, Math.round(size / 8)));
 </script>
@@ -14,7 +16,7 @@
 <span
   class="spinner"
   role="status"
-  aria-label={label}
+  aria-label={label ?? t("charts.loading")}
   style="width: {size}px; height: {size}px; border-width: {stroke}px"
 ></span>
 

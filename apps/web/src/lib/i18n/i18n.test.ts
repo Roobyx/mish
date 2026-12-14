@@ -62,6 +62,12 @@ describe("lookup and overlay", () => {
     expect(lookup(base, "a.b.c")).toBeUndefined();
   });
 
+  test("a group with a key named other is a branch, not a plural", () => {
+    const tree = { groups: { other: "Others", images: "Images" } };
+    expect(lookup(tree, "groups.other")).toBe("Others");
+    expect(lookup(tree, "groups")).toBeUndefined();
+  });
+
   test("overlays only the patched leaves", () => {
     const gb = overlay(base, { a: { b: "colour" } });
     expect(lookup(gb, "a.b")).toBe("colour");

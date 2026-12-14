@@ -17,6 +17,8 @@ import type {
   TilesResponse,
   VolumeInfo,
 } from "@mish/api-types";
+import errors from "./i18n/messages/en/errors.js";
+import { t } from "./i18n/state.svelte.js";
 
 const BASE = `${import.meta.env.BASE_URL}api/v1`;
 const TOKEN_KEY = "mish.token";
@@ -80,8 +82,34 @@ export function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
 }
 
-/** Human-readable message from an unknown thrown value. */
+type ErrorCode = keyof typeof errors.codes;
+
+const CORE_CODES: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
+  "not_found",
+  "invalid_params",
+  "conflict",
+  "internal_error",
+  "unsupported_format",
+  "core_unavailable",
+]);
+
+function isKnownCode(code: string | undefined): code is ErrorCode {
+  return code !== undefined && Object.hasOwn(errors.codes, code);
+}
+
+/**
+ * Human-readable message from an unknown thrown value. Known server codes are
+ * shown in the active language; anything else keeps the server's own text.
+ */
 export function errorMessage(error: unknown): string {
+  if (error instanceof ApiError && isKnownCode(error.code)) {
+    const message = t(`errors.codes.${error.code}`);
+    // Core-backed codes are generic; the server's own text says which scan or
+    // parameter was involved, so keep it as a detail rather than dropping it.
+    return CORE_CODES.has(error.code) && error.message && error.message !== errors.codes[error.code]
+      ? `${message} (${error.message})`
+      : message;
+  }
   return error instanceof Error ? error.message : String(error);
 }
 

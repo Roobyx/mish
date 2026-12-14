@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { HierarchyNode } from "@mish/api-types";
 
-  import { formatBytes } from "../lib/format.js";
+  import { formatBytes, formatDateTime } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
   import {
     flattenTree,
     type ImagePayload,
@@ -29,38 +30,38 @@
     return `${lines.slice(0, LOG_PREVIEW_LINES).join("\n")}\n…`;
   });
   const scopeLabel = $derived(report.scope.path.length > 0 ? report.scope.path.join(" / ") : "/");
-  const createdLabel = $derived(new Date(report.createdAt).toLocaleString());
+  const createdLabel = $derived(formatDateTime(Date.parse(report.createdAt)));
 
   function imageUrl(image: ImagePayload): string {
     return `data:${image.mime};charset=utf-8,${encodeURIComponent(image.svg)}`;
   }
 
   function kindLabel(node: HierarchyNode): string {
-    return node.kind === "directory" ? "dir" : node.kind;
+    return t(`report.viewer.kinds.${node.kind}`);
   }
 </script>
 
 <div class="report">
   <dl class="meta">
     <div>
-      <dt>Type</dt>
+      <dt>{t("report.viewer.type")}</dt>
       <dd>{reportTypeLabel(report.type)}</dd>
     </div>
     <div>
-      <dt>View</dt>
+      <dt>{t("report.viewer.view")}</dt>
       <dd>{report.view}</dd>
     </div>
     <div>
-      <dt>Created</dt>
+      <dt>{t("report.viewer.created")}</dt>
       <dd>{createdLabel}</dd>
     </div>
     <div>
-      <dt>Snapshot</dt>
-      <dd title={report.snapshot.id ?? ""}>{report.snapshot.root ?? report.snapshot.id ?? "—"}</dd>
+      <dt>{t("report.viewer.snapshot")}</dt>
+      <dd dir="ltr" title={report.snapshot.id ?? ""}>{report.snapshot.root ?? report.snapshot.id ?? "—"}</dd>
     </div>
     <div class="wide">
-      <dt>Scope</dt>
-      <dd title={scopeLabel}>{scopeLabel}</dd>
+      <dt>{t("report.viewer.scope")}</dt>
+      <dd dir="ltr" title={scopeLabel}>{scopeLabel}</dd>
     </div>
   </dl>
 
@@ -70,12 +71,12 @@
         <figure class="image-wrap">
           <img
             src={imageUrl(image)}
-            alt={`Chart image report for the ${report.view} view`}
+            alt={t("report.viewer.imageAlt", { view: report.view })}
             width={image.width}
             height={image.height}
           />
           <figcaption>
-            {image.width} × {image.height} px · SVG
+            {t("report.viewer.imageSize", { width: image.width, height: image.height })}
           </figcaption>
         </figure>
       {/each}
@@ -85,23 +86,24 @@
   {#if report.type === "tree" || report.type === "mixed"}
     {#if flat}
       <div class="tree-head">
-        <h3>Tree</h3>
+        <h3>{t("report.viewer.tree")}</h3>
         <span class="muted">
-          {flat.total.toLocaleString()} node{flat.total === 1 ? "" : "s"}
           {#if flat.truncated}
-            · showing {flat.rows.length.toLocaleString()}
+            {t("report.viewer.nodesShowing", { count: flat.total, shown: flat.rows.length })}
+          {:else}
+            {t("report.viewer.nodes", { count: flat.total })}
           {/if}
         </span>
         <button type="button" class="toggle" onclick={() => (showLog = !showLog)}>
-          {showLog ? "Hide log" : "Show log"}
+          {showLog ? t("report.viewer.hideLog") : t("report.viewer.showLog")}
         </button>
       </div>
 
       {#if showLog}
-        <pre class="log">{logPreview}</pre>
+        <pre class="log" dir="ltr">{logPreview}</pre>
         {#if report.treeText.length > logPreview.length}
           <p class="muted more">
-            Log preview truncated; the full log is in the report file.
+            {t("report.viewer.logTruncated")}
           </p>
         {/if}
       {:else}
@@ -116,8 +118,7 @@
         </ol>
         {#if flat.truncated}
           <p class="muted more">
-            {flat.total - flat.rows.length} more node{flat.total - flat.rows.length === 1 ? "" : "s"} not
-            shown.
+            {t("report.viewer.moreNodes", { count: flat.total - flat.rows.length })}
           </p>
         {/if}
       {/if}

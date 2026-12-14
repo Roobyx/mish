@@ -2,6 +2,7 @@ import type { Tile } from "@mish/api-types";
 
 import { type ColorMode, colorForExtension, colorForKey, extensionOf } from "./color.js";
 import { formatBytes } from "./format.js";
+import { t } from "./i18n/state.svelte.js";
 import { nodeGlyph } from "./node-glyph.js";
 import type { ImagePayload } from "./report.js";
 
@@ -350,7 +351,7 @@ export async function captureChart(
 ): Promise<ImagePayload> {
   const box = element.getBoundingClientRect();
   if (box.width < 2 || box.height < 2) {
-    throw new Error("The chart has no visible area to export.");
+    throw new Error(t("report.errors.noChartArea"));
   }
   const width = Math.max(1, Math.round(box.width));
   const height = Math.max(1, Math.round(box.height));

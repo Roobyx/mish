@@ -1,7 +1,15 @@
 <script lang="ts">
   import type { DriveInfo, DriveStats, ScanSummary } from "@mish/api-types";
   import { createScan, errorDocs, errorMessage } from "../lib/api.js";
-  import { formatAgo, formatBytes, formatCount, percent } from "../lib/format.js";
+  import {
+    formatAgo,
+    formatBytes,
+    formatCount,
+    formatNumber,
+    formatPercent,
+    percent,
+  } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
   import { isSystemMount, mountLabel, orderMounts } from "../lib/mounts.js";
   import { usageColor } from "../lib/color.js";
 
@@ -95,8 +103,8 @@
   }
 
   function diskKind(stats: DriveStats): string {
-    if (stats.rotational === true) return "HDD";
-    if (stats.rotational === false) return "SSD";
+    if (stats.rotational === true) return t("drives.kinds.hdd");
+    if (stats.rotational === false) return t("drives.kinds.ssd");
     return "";
   }
 
@@ -107,55 +115,69 @@
     const facts: Fact[] = [];
 
     const model = modelOf(stats);
-    if (model) facts.push({ label: "Model", value: model });
-    if (stats.serial) facts.push({ label: "Serial", value: stats.serial });
-    if (stats.kernelName) facts.push({ label: "Device", value: stats.kernelName });
+    if (model) facts.push({ label: t("drives.facts.model"), value: model });
+    if (stats.serial) facts.push({ label: t("drives.facts.serial"), value: stats.serial });
+    if (stats.kernelName) facts.push({ label: t("drives.facts.device"), value: stats.kernelName });
     if (stats.backingDevices && stats.backingDevices.length > 0) {
-      facts.push({ label: "Backed by", value: stats.backingDevices.join(", ") });
+      facts.push({ label: t("drives.facts.backedBy"), value: stats.backingDevices.join(", ") });
     }
 
     const kind = diskKind(stats);
-    if (kind) facts.push({ label: "Type", value: kind });
-    if (stats.transport) facts.push({ label: "Bus", value: stats.transport });
-    if (drive.fstype) facts.push({ label: "Filesystem", value: drive.fstype });
+    if (kind) facts.push({ label: t("drives.facts.type"), value: kind });
+    if (stats.transport) facts.push({ label: t("drives.facts.bus"), value: stats.transport });
+    if (drive.fstype) facts.push({ label: t("drives.facts.filesystem"), value: drive.fstype });
     if (stats.logicalBlockSize !== undefined) {
       const physical = stats.physicalBlockSize;
       const size =
         physical !== undefined && physical !== stats.logicalBlockSize
           ? `${stats.logicalBlockSize} / ${physical} B`
           : `${stats.logicalBlockSize} B`;
-      facts.push({ label: "Block size", value: size });
+      facts.push({ label: t("drives.facts.blockSize"), value: size });
     }
 
     if (stats.inodesTotal !== undefined && stats.inodesTotal > 0) {
       const usedInodes =
         stats.inodesUsed ?? Math.max(0, stats.inodesTotal - (stats.inodesFree ?? 0));
-      const pct = percent(usedInodes, stats.inodesTotal).toFixed(0);
       facts.push({
-        label: "Inodes",
-        value: `${formatCount(usedInodes)} of ${formatCount(stats.inodesTotal)} (${pct}%)`,
+        label: t("drives.facts.inodes"),
+        value: t("drives.inodesValue", {
+          used: formatCount(usedInodes),
+          total: formatCount(stats.inodesTotal),
+          percent: formatPercent(percent(usedInodes, stats.inodesTotal), 0),
+        }),
       });
     }
 
     if (stats.bytesRead !== undefined) {
-      const ops = formatCount(stats.readsCompleted ?? 0);
+      const ops = stats.readsCompleted ?? 0;
       facts.push({
-        label: "Read",
-        value: `${formatBytes(stats.bytesRead)} · ${ops} ops`,
+        label: t("drives.facts.read"),
+        value: t("drives.ioValue", {
+          size: formatBytes(stats.bytesRead),
+          ops: formatCount(ops),
+          count: ops,
+        }),
       });
     }
     if (stats.bytesWritten !== undefined) {
-      const ops = formatCount(stats.writesCompleted ?? 0);
+      const ops = stats.writesCompleted ?? 0;
       facts.push({
-        label: "Written",
-        value: `${formatBytes(stats.bytesWritten)} · ${ops} ops`,
+        label: t("drives.facts.written"),
+        value: t("drives.ioValue", {
+          size: formatBytes(stats.bytesWritten),
+          ops: formatCount(ops),
+          count: ops,
+        }),
       });
     }
     if (stats.busyPct !== undefined) {
-      facts.push({ label: "Busy", value: `${stats.busyPct.toFixed(0)}% since boot` });
+      facts.push({
+        label: t("drives.facts.busy"),
+        value: t("drives.busySinceBoot", { percent: formatPercent(stats.busyPct, 0) }),
+      });
     }
     if (stats.ioInProgress !== undefined && stats.ioInProgress > 0) {
-      facts.push({ label: "In flight", value: String(stats.ioInProgress) });
+      facts.push({ label: t("drives.facts.inFlight"), value: formatNumber(stats.ioInProgress) });
     }
 
     return facts;
@@ -191,8 +213,13 @@
         scannBytes: scan ? scan.bytesAlloc : 0,
         scannAgo: scan ? formatAgo(timestampOf(scan)) : "",
         scanDisabled,
-        scanLabel: scanDisabled ? "Scanning…" : scan ? "Rescan" : "Scan",
-        temperatureLabel: temperatureC === undefined ? "" : `${temperatureC.toFixed(0)}°C`,
+        scanLabel: scanDisabled
+          ? t("drives.scanning")
+          : scan
+            ? t("drives.rescan")
+            : t("drives.scan"),
+        temperatureLabel:
+          temperatureC === undefined ? "" : `${formatNumber(Math.round(temperatureC))}°C`,
         temperatureClass: tempClassOf(temperatureC),
         facts: factsOf(drive),
       } as Card;
@@ -212,31 +239,43 @@
       scanning = null;
     }
   }
+
+  // Placeholder swapped for markup after translation, so the path never goes through {@html}.
+  const SLOT = "\u0000";
+
+  /** Split a translated message around the slot placeholder. */
+  function around(text: string): [string, string] {
+    const index = text.indexOf(SLOT);
+    return index < 0 ? [text, ""] : [text.slice(0, index), text.slice(index + SLOT.length)];
+  }
 </script>
 
 <div class="drives">
   <div class="head">
     <p class="hint">
       {#if loading}
-        <span class="busy" role="status" aria-label="Reading host filesystems">
-          <Spinner size={12} label="Reading host filesystems" />
-          <span>Reading host filesystems…</span>
+        <span class="busy" role="status" aria-label={t("drives.reading")}>
+          <Spinner size={12} label={t("drives.reading")} />
+          <span>{t("drives.readingEllipsis")}</span>
         </span>
       {:else if drives.length === 0}
-        No host filesystem is visible at <code>{hostRoot}</code>. Mount a drive read-only there
-        and reload.
+        {@const [before, after] = around(t("drives.noFilesystems", { path: SLOT }))}
+        {before}<code dir="ltr">{hostRoot}</code>{after}
       {:else}
-        {drives.length} filesystems mounted read-only under <code>{hostRoot}</code>
+        {@const [before, after] = around(
+          t("drives.mountedUnder", { count: drives.length, path: SLOT }),
+        )}
+        {before}<code dir="ltr">{hostRoot}</code>{after}
       {/if}
     </p>
     <button type="button" class="action" disabled={loading} onclick={onrefresh}>
-      Refresh
+      {t("drives.refresh")}
     </button>
   </div>
 
   {#if warning}
     <p class="warn">
-      Core unreachable ({warning}) — only the configured root is listed.
+      {t("drives.coreUnreachable", { reason: warning })}
     </p>
   {/if}
 
@@ -244,7 +283,7 @@
     <p class="err" role="alert">
       {errorMessage(error)}
       {#if errorDocs(error)}
-        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
       {/if}
     </p>
   {/if}
@@ -253,7 +292,7 @@
     <p class="err" role="alert">
       {errorMessage(scanError)}
       {#if errorDocs(scanError)}
-        <a class="error-fix" href={errorDocs(scanError)} target="_blank" rel="noreferrer">How to fix</a>
+        <a class="error-fix" href={errorDocs(scanError)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
       {/if}
     </p>
   {/if}
@@ -262,13 +301,13 @@
     {#each cards as card (card.key)}
       <li class="drive" class:system={card.system}>
         <div class="drive-head">
-          <span class="drive-name" title={card.drive.path}>
+          <span class="drive-name" title={card.drive.path} dir="auto">
             <Icon name="hard-drive" size={15} />
             {card.label}
           </span>
           <span class="tags">
             {#if card.system}
-              <span class="pill system">System mount point</span>
+              <span class="pill system">{t("drives.systemMount")}</span>
             {/if}
             {#if card.drive.fstype}
               <span class="pill">{card.drive.fstype}</span>
@@ -276,7 +315,7 @@
             {#if card.temperatureLabel}
               <span
                 class="pill temp {card.temperatureClass}"
-                title="Temperature reported by the host hwmon sensor"
+                title={t("drives.temperatureHint")}
               >
                 <Icon name="thermometer" size={11} />
                 {card.temperatureLabel}
@@ -285,7 +324,7 @@
           </span>
         </div>
 
-        <div class="tabs" role="group" aria-label="{card.label} details">
+        <div class="tabs" role="group" aria-label={t("drives.cardTabs", { name: card.label })}>
           <button
             type="button"
             class="tab"
@@ -293,7 +332,7 @@
             aria-pressed={tabOf(card.key) === "usage"}
             onclick={() => setTab(card.key, "usage")}
           >
-            Usage
+            {t("drives.tabs.usage")}
           </button>
           <button
             type="button"
@@ -302,27 +341,35 @@
             aria-pressed={tabOf(card.key) === "details"}
             onclick={() => setTab(card.key, "details")}
           >
-            Details
+            {t("drives.tabs.details")}
           </button>
         </div>
 
         {#if tabOf(card.key) === "usage"}
           <div class="panel">
             {#if card.hasCapacity}
-              <div class="meter" role="img" aria-label="{card.usedPct.toFixed(0)} percent used">
+              <div class="meter" role="img" aria-label={t("drives.usedAria", { percent: formatPercent(card.usedPct, 0) })}>
                 <span
                   class="fill"
                   style="width: {card.usedPct}%; background: {usageColor(card.usedPct)}"
                 ></span>
               </div>
+              {@const [before, after] = around(
+                t("drives.freeOf", { free: SLOT, total: formatBytes(card.total) }),
+              )}
               <p class="cap">
-                <strong>{formatBytes(card.free)}</strong> free of {formatBytes(card.total)}
+                {before}<strong>{formatBytes(card.free)}</strong>{after}
               </p>
-              <p class="meta">{formatBytes(card.used)} used · {card.usedPct.toFixed(0)}%</p>
+              <p class="meta">
+                {t("drives.usedPercent", {
+                  used: formatBytes(card.used),
+                  percent: formatPercent(card.usedPct, 0),
+                })}
+              </p>
             {:else}
               <div class="meter unknown"></div>
-              <p class="cap">Capacity unavailable</p>
-              <p class="meta">the host reports no filesystem stats for this mount</p>
+              <p class="cap">{t("drives.capacityUnavailable")}</p>
+              <p class="meta">{t("drives.noFsStats")}</p>
             {/if}
           </div>
         {:else}
@@ -335,26 +382,26 @@
                 {/each}
               </dl>
               {#if card.drive.stats?.bytesRead !== undefined}
-                <p class="note">I/O counters are cumulative since boot.</p>
+                <p class="note">{t("drives.ioCumulative")}</p>
               {/if}
             {:else}
-              <p class="empty">No hardware counters are exposed for this mount.</p>
+              <p class="empty">{t("drives.noCounters")}</p>
             {/if}
           </div>
         {/if}
 
         <p class="scann">
           {#if card.scannId}
-            {formatBytes(card.scannBytes)} scann · {card.scannAgo}
+            {t("drives.scannedAgo", { size: formatBytes(card.scannBytes), ago: card.scannAgo })}
           {:else}
-            never scann
+            {t("drives.neverScanned")}
           {/if}
         </p>
 
         <div class="actions">
           {#if card.scannId}
             <button type="button" class="action" onclick={() => onopen(card.scannId ?? "")}>
-              Open
+              {t("common.open")}
             </button>
           {/if}
           <button

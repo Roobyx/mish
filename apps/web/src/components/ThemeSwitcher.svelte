@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
+  import { t } from "../lib/i18n/state.svelte.js";
   import { LAYOUTS, type LayoutId } from "../lib/shell-layout.js";
   import { THEMES, themeById, type ThemeId } from "../lib/theme.js";
 
@@ -54,7 +55,7 @@
     class:open
     aria-haspopup="dialog"
     aria-expanded={open}
-    title="Theme and layout"
+    title={t("themeSwitcher.title")}
     onclick={() => (open = !open)}
   >
     <Icon name="palette" size={15} />
@@ -63,10 +64,10 @@
   </button>
 
   {#if open}
-    <div class="menu" role="dialog" aria-label="Theme and layout">
+    <div class="menu" role="dialog" aria-label={t("themeSwitcher.title")}>
       <div class="section">
-        <span class="section-label">Theme</span>
-        <ul class="options" role="listbox" aria-label="Colour theme">
+        <span class="section-label">{t("themeSwitcher.theme")}</span>
+        <ul class="options" role="listbox" aria-label={t("appearance.colourTheme")}>
           {#each THEMES as entry (entry.id)}
             <li role="presentation">
               <button
@@ -85,7 +86,7 @@
                 </span>
                 <span class="option-main">
                   <span class="option-title">{entry.name}</span>
-                  <span class="option-meta">{entry.description}</span>
+                  <span class="option-meta">{t(`appearance.themes.${entry.id}`)}</span>
                 </span>
                 {#if entry.id === theme}
                   <span class="tick"><Icon name="check" size={14} /></span>
@@ -97,8 +98,8 @@
       </div>
 
       <div class="section">
-        <span class="section-label">Layout</span>
-        <div class="options" role="group" aria-label="Layout">
+        <span class="section-label">{t("appearance.layout")}</span>
+        <div class="options" role="group" aria-label={t("appearance.layout")}>
           {#each LAYOUTS as entry (entry.id)}
             <button
               type="button"
@@ -111,8 +112,8 @@
                 <Icon name={entry.id === "floating" ? "layers" : "grid"} size={14} />
               </span>
               <span class="option-main">
-                <span class="option-title">{entry.name}</span>
-                <span class="option-meta">{entry.description}</span>
+                <span class="option-title">{t(`appearance.layouts.${entry.id}.name`)}</span>
+                <span class="option-meta">{t(`appearance.layouts.${entry.id}.description`)}</span>
               </span>
               {#if entry.id === layout}
                 <span class="tick"><Icon name="check" size={14} /></span>

@@ -3,6 +3,7 @@
 
   import { errorDocs, errorMessage, getTree } from "../lib/api.js";
   import type { ColorMode } from "../lib/color.js";
+  import { t } from "../lib/i18n/state.svelte.js";
   import {
     buildImageReport,
     buildMixedReport,
@@ -88,7 +89,7 @@
       const report = buildImageReport({ ...target, images: [image], createdAt });
       const fileName = reportFileName("image", createdAt);
       downloadReport(report, fileName);
-      onnotice(`Saved ${fileName}`);
+      onnotice(t("report.menu.saved", { fileName }));
       open = false;
     } catch (cause) {
       error = cause;
@@ -126,7 +127,7 @@
       });
       const fileName = reportFileName("mixed", createdAt);
       downloadReport(report, fileName);
-      onnotice(`Saved ${fileName}`);
+      onnotice(t("report.menu.saved", { fileName }));
       open = false;
     } catch (cause) {
       error = cause;
@@ -158,7 +159,7 @@
       });
       const fileName = reportFileName("tree", createdAt);
       downloadReport(report, fileName);
-      onnotice(`Saved ${fileName}`);
+      onnotice(t("report.menu.saved", { fileName }));
       open = false;
     } catch (cause) {
       error = cause;
@@ -183,7 +184,7 @@
       const report = await readReportFile(file);
       open = false;
       onimport(report);
-      onnotice(`Opened ${file.name}`);
+      onnotice(t("report.menu.opened", { fileName: file.name }));
     } catch (cause) {
       error = cause;
     } finally {
@@ -215,28 +216,28 @@
     class:active={open}
     aria-haspopup="menu"
     aria-expanded={open}
-    title="Export or import a .mish report"
+    title={t("report.menu.triggerTitle")}
     onclick={toggle}
   >
     <Icon name="download" size={15} />
-    <span class="label">Export</span>
+    <span class="label">{t("report.menu.export")}</span>
   </button>
 
   {#if open}
-    <div class="menu" role="menu" aria-label="Reports">
-      <p class="menu-title">Export report</p>
+    <div class="menu" role="menu" aria-label={t("report.menu.reports")}>
+      <p class="menu-title">{t("report.menu.exportReport")}</p>
       <button
         type="button"
         role="menuitem"
         class="item"
         disabled={!canExportChart || busy}
         title={canExportChart
-          ? "Save the current chart as a .mish SVG image report"
-          : "Available on chart views"}
+          ? t("report.menu.imageHint")
+          : t("report.menu.imageUnavailable")}
         onclick={() => void exportImage()}
       >
         <Icon name="pie-chart" size={14} />
-        <span class="item-label">Chart image</span>
+        <span class="item-label">{t("report.types.image")}</span>
         <span class="ext">.mish</span>
       </button>
       <button
@@ -245,12 +246,12 @@
         class="item"
         disabled={!canExportMixed || busy}
         title={canExportMixed
-          ? "Save the chart SVG and tree log in one .mish report"
-          : "Available on chart views with a selected snapshot"}
+          ? t("report.menu.mixedHint")
+          : t("report.menu.mixedUnavailable")}
         onclick={() => void exportMixed()}
       >
         <Icon name="layers" size={14} />
-        <span class="item-label">Mixed report</span>
+        <span class="item-label">{t("report.types.mixed")}</span>
         <span class="ext">.mish</span>
       </button>
       <button
@@ -259,27 +260,27 @@
         class="item"
         disabled={!canExportTree || busy}
         title={canExportTree
-          ? "Save the current scope tree as a .mish log report"
-          : "Select a snapshot first"}
+          ? t("report.menu.treeHint")
+          : t("report.menu.treeUnavailable")}
         onclick={() => void exportTree()}
       >
         <Icon name="list" size={14} />
-        <span class="item-label">Tree log</span>
+        <span class="item-label">{t("report.types.tree")}</span>
         <span class="ext">.mish</span>
       </button>
       <div class="separator"></div>
       <button type="button" role="menuitem" class="item" disabled={busy} onclick={pickFile}>
         <Icon name="upload" size={14} />
-        <span class="item-label">Import report…</span>
+        <span class="item-label">{t("report.menu.import")}</span>
       </button>
       {#if busy}
-        <p class="status" role="status">Working…</p>
+        <p class="status" role="status">{t("report.menu.working")}</p>
       {/if}
       {#if error}
         <p class="status error" role="alert">
       {errorMessage(error)}
       {#if errorDocs(error)}
-        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
       {/if}
     </p>
       {/if}

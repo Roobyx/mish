@@ -3,6 +3,8 @@
 
   import { colorForExtension, colorForKey, extensionOf } from "../lib/color.js";
   import { formatBytes } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
+
   import { kindLabel } from "../lib/node-glyph.js";
 
   import NodeIcon from "./NodeIcon.svelte";
@@ -40,12 +42,12 @@
 </script>
 
 <div class="bars">
-  <div class="metric-toggle" role="group" aria-label="Metric">
+  <div class="metric-toggle" role="group" aria-label={t("charts.bars.metric")}>
     <button type="button" class:active={metric === "alloc"} onclick={() => (metric = "alloc")}>
-      Allocated
+      {t("charts.bars.allocated")}
     </button>
     <button type="button" class:active={metric === "apparent"} onclick={() => (metric = "apparent")}>
-      Apparent
+      {t("charts.bars.apparent")}
     </button>
   </div>
   <ol class="list">
@@ -54,7 +56,11 @@
         <button
           type="button"
           class="row"
-          title={`${row.node.name} · ${kindLabel(row.node.kind)} · ${formatBytes(row.value)}`}
+          title={t("charts.nodeTitle", {
+          name: row.node.name,
+          kind: kindLabel(row.node.kind),
+          size: formatBytes(row.value),
+        })}
           onclick={() => onselect(row.node)}
         >
           <span class="name">

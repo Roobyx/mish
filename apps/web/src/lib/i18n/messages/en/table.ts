@@ -1,0 +1,15 @@
+export default {
+  name: "Name",
+  allocated: "Allocated",
+  apparent: "Apparent",
+  items: "Items",
+  loadingFolders: "Loading folders",
+  loadingFolder: "Loading folder",
+  loadingCount: { one: "Loading {count} folder…", other: "Loading {count} folders…" },
+  collapse: "Collapse",
+  expand: "Expand",
+  docker: "docker",
+  error: "error",
+  noSnapshot: "Select a snapshot to see its tree.",
+  empty: "No items in this snapshot.",
+} as const;

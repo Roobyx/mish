@@ -1,0 +1,15 @@
+export default {
+  hint: "The host filesystem is mounted read-only at {path}. Pick a drive or mount, or type one or more paths (one per line, or comma-separated). Scans are read-only.",
+  mountsLegend: "Drive / mount on the host",
+  unknownFs: "unknown filesystem",
+  systemMount: "System mount point",
+  selected: "Selected",
+  rootPaths: "Root paths",
+  scan: "Scan",
+  scanning: "Scanning…",
+  crossFs: "Include other mounted filesystems (otherwise it stops at mount boundaries)",
+  exclude: "Exclude paths (globs, one per line or comma-separated)",
+  starting: "Starting the scan",
+  startingEllipsis: "Starting the scan…",
+  needRoot: "Enter at least one root path.",
+} as const;

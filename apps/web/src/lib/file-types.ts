@@ -1,9 +1,21 @@
 import type { HistogramBucket } from "@mish/api-types";
 
+import { t } from "./i18n/state.svelte.js";
+
+/** Named groups plus the catch-all `other`. */
+export type FileTypeId =
+  | "photos"
+  | "videos"
+  | "audio"
+  | "packages"
+  | "executables"
+  | "documents"
+  | "caches"
+  | "other";
+
 /** A coarse file-type group over extensions, for the Extensions overview. */
 export interface FileTypeGroupDef {
-  id: string;
-  label: string;
+  id: Exclude<FileTypeId, "other">;
   color: string;
   extensions: string[];
 }
@@ -17,14 +29,13 @@ export interface FileTypeGroup {
   size: number;
 }
 
-export const OTHER_GROUP = "other";
+export const OTHER_GROUP = "other" satisfies FileTypeId;
 
 const OTHER_COLOR = "#5b6577";
 
 export const FILE_TYPES: FileTypeGroupDef[] = [
   {
     id: "photos",
-    label: "Photos",
     color: "#4f8cff",
     extensions: [
       "jpg",
@@ -58,7 +69,6 @@ export const FILE_TYPES: FileTypeGroupDef[] = [
   },
   {
     id: "videos",
-    label: "Videos",
     color: "#b98cff",
     extensions: [
       "mp4",
@@ -79,7 +89,6 @@ export const FILE_TYPES: FileTypeGroupDef[] = [
   },
   {
     id: "audio",
-    label: "Audio",
     color: "#5ad1e6",
     extensions: [
       "mp3",
@@ -99,7 +108,6 @@ export const FILE_TYPES: FileTypeGroupDef[] = [
   },
   {
     id: "packages",
-    label: "Packages",
     color: "#ffb454",
     extensions: [
       "deb",
@@ -129,13 +137,11 @@ export const FILE_TYPES: FileTypeGroupDef[] = [
   },
   {
     id: "executables",
-    label: "Executables",
     color: "#ff6b6b",
     extensions: ["exe", "dl", "so", "dylib", "bin", "out", "jar", "wasm", "ko", "elf", "com"],
   },
   {
     id: "documents",
-    label: "Documents",
     color: "#3ddc97",
     extensions: [
       "pdf",
@@ -160,7 +166,6 @@ export const FILE_TYPES: FileTypeGroupDef[] = [
   },
   {
     id: "caches",
-    label: "Caches / logs",
     color: "#9ccc65",
     extensions: ["cace", "tmp", "log", "bak", "old", "swp", "dum", "core", "pid", "lok", "journal"],
   },
@@ -179,8 +184,8 @@ export function groupOfExtension(ext: string): string {
 
 /** Human label for a group id, including `other`. */
 export function fileTypeLabel(groupId: string): string {
-  if (groupId === OTHER_GROUP) return "Others";
-  return FILE_TYPES.find((group) => group.id === groupId)?.label ?? "Others";
+  const known = FILE_TYPES.find((group) => group.id === groupId);
+  return known ? t(`fileTypes.groups.${known.id}`) : t("fileTypes.groups.others");
 }
 
 /**
@@ -193,14 +198,14 @@ export function fileTypeLabel(groupId: string): string {
 export function groupByFileType(items: readonly HistogramBucket[]): FileTypeGroup[] {
   const groups: FileTypeGroup[] = FILE_TYPES.map((group) => ({
     id: group.id,
-    label: group.label,
+    label: fileTypeLabel(group.id),
     color: group.color,
     count: 0,
     size: 0,
   }));
   const others: FileTypeGroup = {
     id: OTHER_GROUP,
-    label: "Others",
+    label: fileTypeLabel(OTHER_GROUP),
     color: OTHER_COLOR,
     count: 0,
     size: 0,

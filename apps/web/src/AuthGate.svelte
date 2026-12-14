@@ -3,6 +3,7 @@
 
   import App from "./App.svelte";
   import { errorDocs, errorMessage, getConfig, isUnauthorized, setToken } from "./lib/api.js";
+  import { t } from "./lib/i18n/state.svelte.js";
 
   let phase = $state<"checking" | "login" | "ready">("checking");
   let token = $state("");
@@ -42,27 +43,27 @@
 
 {#if phase === "checking"}
   <main class="gate">
-    <p class="muted">Connecting to mish…</p>
+    <p class="muted">{t("auth.connecting")}</p>
   </main>
 {:else if phase === "login"}
   <main class="gate">
     <form class="card" onsubmit={submit}>
       <h1>mish</h1>
-      <p class="muted">This server requires an access token.</p>
+      <p class="muted">{t("auth.tokenRequired")}</p>
       <label>
-        <span>Token</span>
+        <span>{t("auth.token")}</span>
         <input type="password" bind:value={token} autocomplete="off" spellcheck="false" />
       </label>
       {#if error}
         <p class="error" role="alert">
-          {isUnauthorized(error) ? "That token was rejected." : errorMessage(error)}
+          {isUnauthorized(error) ? t("auth.rejected") : errorMessage(error)}
           {#if errorDocs(error)}
-            <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+            <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
           {/if}
         </p>
       {/if}
       <button type="submit" disabled={busy || token.trim().length === 0}>
-        {busy ? "Checking…" : "Unlock"}
+        {busy ? t("auth.checking") : t("auth.unlock")}
       </button>
     </form>
   </main>

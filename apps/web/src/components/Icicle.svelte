@@ -3,6 +3,8 @@
 
   import { colorForKey } from "../lib/color.js";
   import { formatBytes } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
+
   import { icicleRects, type IcicleRect } from "../lib/layout.js";
   import { kindLabel } from "../lib/node-glyph.js";
 
@@ -27,7 +29,7 @@
   });
 </script>
 
-<div class="icicle" role="group" aria-label="Icicle chart of disk usage">
+<div class="icicle" role="group" aria-label={t("charts.icicle.label")}>
   {#each rows as row, depth (depth)}
     <div class="row" style="height: {100 / Math.max(rows.length, 1)}%">
       {#each row as rect (rect.node.id)}
@@ -35,7 +37,11 @@
           type="button"
           class="cell"
           style="left: {rect.x * 100}%; width: {rect.w * 100}%; background: {colorForKey(rect.node.name)}"
-          title={`${rect.node.name} · ${kindLabel(rect.node.kind)} · ${formatBytes(rect.node.size)}`}
+          title={t("charts.nodeTitle", {
+            name: rect.node.name,
+            kind: kindLabel(rect.node.kind),
+            size: formatBytes(rect.node.size),
+          })}
           onclick={() => onselect(rect.node)}
         >
           {#if rect.w > 0.05}

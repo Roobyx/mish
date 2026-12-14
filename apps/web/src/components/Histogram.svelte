@@ -1,7 +1,10 @@
 <script lang="ts">
   import type { HistogramBucket } from "@mish/api-types";
 
+  import { bucketLabel } from "../lib/bucket-labels.js";
   import { formatBytes } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
+
 
   interface Props {
     items: HistogramBucket[];
@@ -12,16 +15,20 @@
   const max = $derived(items.reduce((acc, bucket) => Math.max(acc, bucket.size), 0) || 1);
 </script>
 
-<div class="histogram" role="group" aria-label="Size histogram">
+<div class="histogram" role="group" aria-label={t("charts.histogram.label")}>
   {#each items as bucket (bucket.key)}
     <div
       class="col"
-      title={`${bucket.label}: ${formatBytes(bucket.size)} · ${bucket.count.toLocaleString()} items`}
+      title={t("charts.histogram.tooltip", {
+        label: bucketLabel(bucket.label),
+        size: formatBytes(bucket.size),
+        count: bucket.count,
+      })}
     >
       <div class="bar-wrap">
         <div class="bar" style="height: {(bucket.size / max) * 100}%"></div>
       </div>
-      <span class="label">{bucket.label}</span>
+      <span class="label">{bucketLabel(bucket.label)}</span>
     </div>
   {/each}
 </div>

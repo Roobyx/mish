@@ -3,6 +3,8 @@
 
   import type { Schedule } from "../lib/api.js";
   import { createSchedule, deleteSchedule, errorDocs, errorMessage, getSchedules } from "../lib/api.js";
+  import { formatDateTime } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
 
   import Spinner from "./Spinner.svelte";
 
@@ -16,6 +18,9 @@
   let cronInput = $state("");
   let enabledInput = $state(true);
 
+  // Split around the cron example so it renders as code without HTML in the message.
+  const exampleParts = $derived(t("schedules.example", { cron: "\u0000" }).split("\u0000"));
+
   function parseRoots(value: string): string[] {
     return value
       .split(/[\n,]+/)
@@ -25,13 +30,15 @@
 
   function formatTime(ms: number | undefined): string {
     if (ms === undefined || !Number.isFinite(ms)) return "—";
-    return new Date(ms).toLocaleString();
+    return formatDateTime(ms);
   }
 
   function formatLast(schedule: Schedule): string {
     const when = formatTime(schedule.lastRunMs);
-    if (when === "—") return "—";
-    return schedule.lastScanId ? `${when} · ${schedule.lastScanId}` : when;
+    if (when === "—") return t("schedules.last", { time: when });
+    return schedule.lastScanId
+      ? t("schedules.lastWithScan", { time: when, scanId: schedule.lastScanId })
+      : t("schedules.last", { time: when });
   }
 
   async function refresh(): Promise<void> {
@@ -54,13 +61,13 @@
     event.preventDefault();
     const roots = parseRoots(rootsInput);
     if (roots.length === 0) {
-      formError = "Enter at least one root path.";
+      formError = t("schedules.needRoot");
       return;
     }
     const cron = cronInput.trim();
     const fields = cron.split(/\s+/).filter((field) => field.length > 0);
     if (fields.length !== 5) {
-      formError = "Cron must have exactly 5 fields.";
+      formError = t("schedules.cronFields");
       return;
     }
     formError = null;
@@ -94,20 +101,22 @@
   <form class="form" onsubmit={handleAdd}>
     <div class="fields">
       <label class="field">
-        <span class="label">Roots</span>
+        <span class="label">{t("schedules.roots")}</span>
         <input
           type="text"
           bind:value={rootsInput}
+          dir="ltr"
           placeholder="/host, /data"
           autocomplete="off"
           spellcheck="false"
         />
       </label>
       <label class="field">
-        <span class="label">Cron</span>
+        <span class="label">{t("schedules.cron")}</span>
         <input
           type="text"
           bind:value={cronInput}
+          dir="ltr"
           placeholder="0 3 * * *"
           autocomplete="off"
           spellcheck="false"
@@ -115,57 +124,57 @@
       </label>
       <label class="check">
         <input type="checkbox" bind:checked={enabledInput} />
-        <span>Enabled</span>
+        <span>{t("schedules.enabled")}</span>
       </label>
-      <button type="submit" class="add" disabled={busy}>{busy ? "Adding…" : "Add"}</button>
+      <button type="submit" class="add" disabled={busy}>{busy ? t("schedules.adding") : t("schedules.add")}</button>
     </div>
     <p class="help">
-      Cron format: minute hour day-of-month month day-of-week (5 fields). Example:
-      <code>0 3 * * *</code> = daily at 03:00.
+      {t("schedules.help")}
+      {exampleParts[0]}<code dir="ltr">0 3 * * *</code>{exampleParts[1] ?? ""}
     </p>
     {#if formError}
       <p class="state err" role="alert">
         {errorMessage(formError)}
         {#if errorDocs(formError)}
-          <a class="error-fix" href={errorDocs(formError)} target="_blank" rel="noreferrer">How to fix</a>
+          <a class="error-fix" href={errorDocs(formError)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
         {/if}
       </p>
     {/if}
   </form>
 
   {#if loading && schedules.length > 0}
-    <p class="busy" role="status" aria-label="Refreshing schedules">
-      <Spinner size={12} label="Refreshing schedules" />
-      <span>Refreshing schedules…</span>
+    <p class="busy" role="status" aria-label={t("schedules.refreshing")}>
+      <Spinner size={12} label={t("schedules.refreshing")} />
+      <span>{t("schedules.refreshingEllipsis")}</span>
     </p>
   {/if}
 
   {#if loading && schedules.length === 0}
-    <p class="state" role="status" aria-label="Loading schedules">
-      <Spinner size={16} label="Loading schedules" />
-      <span>Loading schedules…</span>
+    <p class="state" role="status" aria-label={t("schedules.loading")}>
+      <Spinner size={16} label={t("schedules.loading")} />
+      <span>{t("schedules.loadingEllipsis")}</span>
     </p>
   {:else if error}
     <p class="state err" role="alert">
       {errorMessage(error)}
       {#if errorDocs(error)}
-        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
       {/if}
     </p>
   {:else if schedules.length === 0}
-    <p class="state">No schedules configured.</p>
+    <p class="state">{t("schedules.empty")}</p>
   {:else}
     <ul class="list">
       {#each schedules as schedule (schedule.id)}
         <li class="row">
           <div class="row-main">
-            <span class="roots" title={schedule.roots.join(", ")}>{schedule.roots.join(", ")}</span>
+            <span class="roots" dir="ltr" title={schedule.roots.join(", ")}>{schedule.roots.join(", ")}</span>
             <code class="cron">{schedule.cron}</code>
             <span class="status" class:on={schedule.enabled}>
-              {schedule.enabled ? "enabled" : "disabled"}
+              {schedule.enabled ? t("schedules.statusEnabled") : t("schedules.statusDisabled")}
             </span>
-            <span class="time">next: {formatTime(schedule.nextRunMs)}</span>
-            <span class="time">last: {formatLast(schedule)}</span>
+            <span class="time">{t("schedules.next", { time: formatTime(schedule.nextRunMs) })}</span>
+            <span class="time">{formatLast(schedule)}</span>
           </div>
           <button
             type="button"
@@ -173,7 +182,7 @@
             disabled={busy}
             onclick={() => void handleDelete(schedule.id)}
           >
-            Delete
+            {t("common.delete")}
           </button>
         </li>
       {/each}

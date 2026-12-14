@@ -3,6 +3,7 @@
 
   import { errorDocs, errorMessage, searchNodes } from "../lib/api.js";
   import { formatBytes } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
 
   import Spinner from "./Spinner.svelte";
 
@@ -72,57 +73,57 @@
 <div class="search">
   <form onsubmit={submit}>
     <label>
-      <span>Name</span>
-      <input type="text" bind:value={q} placeholder="contains…" />
+      <span>{t("search.name")}</span>
+      <input type="text" bind:value={q} placeholder={t("search.namePlaceholder")} />
     </label>
     <label>
-      <span>Extension</span>
-      <input type="text" bind:value={ext} placeholder="log" />
+      <span>{t("search.extension")}</span>
+      <input type="text" dir="ltr" bind:value={ext} placeholder="log" />
     </label>
     <label>
-      <span>Kind</span>
+      <span>{t("search.kind")}</span>
       <select bind:value={kind}>
-        <option value="">any</option>
-        <option value="file">file</option>
-        <option value="directory">directory</option>
-        <option value="symlink">symlink</option>
-        <option value="special">special</option>
+        <option value="">{t("search.any")}</option>
+        <option value="file">{t("search.kinds.file")}</option>
+        <option value="directory">{t("search.kinds.directory")}</option>
+        <option value="symlink">{t("search.kinds.symlink")}</option>
+        <option value="special">{t("search.kinds.special")}</option>
       </select>
     </label>
     <label>
-      <span>Min bytes</span>
+      <span>{t("search.minBytes")}</span>
       <input type="number" min="0" bind:value={sizeMin} placeholder="0" />
     </label>
     <label>
-      <span>Max bytes</span>
+      <span>{t("search.maxBytes")}</span>
       <input type="number" min="0" bind:value={sizeMax} placeholder="∞" />
     </label>
-    <button type="submit" disabled={loading}>{loading ? "Searching…" : "Search"}</button>
+    <button type="submit" disabled={loading}>{loading ? t("search.searchingEllipsis") : t("search.search")}</button>
   </form>
 
   {#if error}
     <p class="state err" role="alert">
       {errorMessage(error)}
       {#if errorDocs(error)}
-        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
       {/if}
     </p>
   {:else if loading}
-    <p class="state" role="status" aria-label="Searching">
-      <Spinner size={16} label="Searching" />
-      <span>Searching…</span>
+    <p class="state" role="status" aria-label={t("search.searching")}>
+      <Spinner size={16} label={t("search.searching")} />
+      <span>{t("search.searchingEllipsis")}</span>
     </p>
   {:else if searched && results.length === 0}
-    <p class="state">No matches.</p>
+    <p class="state">{t("search.noMatches")}</p>
   {:else if results.length > 0}
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Name</th>
-            <th class="num">Allocated</th>
-            <th class="num">Apparent</th>
-            <th>Kind</th>
+            <th>{t("search.name")}</th>
+            <th class="num">{t("search.allocated")}</th>
+            <th class="num">{t("search.apparent")}</th>
+            <th>{t("search.kind")}</th>
           </tr>
         </thead>
         <tbody>
@@ -137,7 +138,7 @@
               <td class="name" title={node.name}>{node.name}</td>
               <td class="num">{formatBytes(node.sizeAlloc)}</td>
               <td class="num">{formatBytes(node.sizeApparent)}</td>
-              <td class="kind">{node.kind}</td>
+              <td class="kind">{t(`search.kinds.${node.kind}`)}</td>
             </tr>
           {/each}
         </tbody>

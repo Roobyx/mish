@@ -3,7 +3,8 @@
 
   import { errorDocs, errorMessage, getChildren } from "../lib/api.js";
   import { colorForExtension, extensionOf } from "../lib/color.js";
-  import { formatBytes } from "../lib/format.js";
+  import { formatBytes, formatNumber } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
 
   import Icon from "./Icon.svelte";
   import NodeIcon from "./NodeIcon.svelte";
@@ -184,8 +185,11 @@
   }
 
   function titleOf(node: NodeRecord): string {
-    const tag = node.label ? ` · ${node.label}` : node.dockerMount ? " · docker" : "";
-    return `${node.name}${tag}${node.error ? " · error" : ""}`;
+    const parts = [node.name];
+    if (node.label) parts.push(node.label);
+    else if (node.dockerMount) parts.push(t("table.docker"));
+    if (node.error) parts.push(t("table.error"));
+    return parts.join(" · ");
   }
 
   function handleRowKeydown(event: KeyboardEvent, node: NodeRecord): void {
@@ -226,9 +230,9 @@
 
 <div class="wrap" class:virtual bind:this={wrap} onscroll={handleScroll}>
   {#if busing.length > 0}
-    <p class="busy" role="status" aria-label="Loading folders">
-      <Spinner size={12} label="Loading folders" />
-      <span>Loading {busing.length} folder{busing.length > 1 ? "s" : ""}…</span>
+    <p class="busy" role="status" aria-label={t("table.loadingFolders")}>
+      <Spinner size={12} label={t("table.loadingFolders")} />
+      <span>{t("table.loadingCount", { count: busing.length })}</span>
     </p>
   {/if}
   <table>
@@ -238,7 +242,7 @@
         <th class="icon"></th>
         <th class="name" aria-sort={ariaSort("name")}>
           <button type="button" onclick={() => toggleSort("name")}>
-            <span>Name</span>
+            <span>{t("table.name")}</span>
             {#if sortKey === "name"}
               <span class="sort-icon">
                 <Icon name={sortDir === "asc" ? "chevron-up" : "chevron-down"} size={12} />
@@ -248,7 +252,7 @@
         </th>
         <th class="num alloc" aria-sort={ariaSort("sizeAlloc")}>
           <button type="button" onclick={() => toggleSort("sizeAlloc")}>
-            <span>Allocated</span>
+            <span>{t("table.allocated")}</span>
             {#if sortKey === "sizeAlloc"}
               <span class="sort-icon">
                 <Icon name={sortDir === "asc" ? "chevron-up" : "chevron-down"} size={12} />
@@ -258,7 +262,7 @@
         </th>
         <th class="num apparent" aria-sort={ariaSort("sizeApparent")}>
           <button type="button" onclick={() => toggleSort("sizeApparent")}>
-            <span>Apparent</span>
+            <span>{t("table.apparent")}</span>
             {#if sortKey === "sizeApparent"}
               <span class="sort-icon">
                 <Icon name={sortDir === "asc" ? "chevron-up" : "chevron-down"} size={12} />
@@ -268,7 +272,7 @@
         </th>
         <th class="num items" aria-sort={ariaSort("children")}>
           <button type="button" onclick={() => toggleSort("children")}>
-            <span>Items</span>
+            <span>{t("table.items")}</span>
             {#if sortKey === "children"}
               <span class="sort-icon">
                 <Icon name={sortDir === "asc" ? "chevron-up" : "chevron-down"} size={12} />
@@ -293,12 +297,12 @@
         >
           <td class="chev">
             {#if busing.includes(row.node.id)}
-              <Spinner size={12} label="Loading folder" />
+              <Spinner size={12} label={t("table.loadingFolder")} />
             {:else if row.node.kind === "directory"}
               <button
                 type="button"
                 class="chev-button"
-                aria-label={isExpanded(row.node.id) ? "Collapse" : "Expand"}
+                aria-label={isExpanded(row.node.id) ? t("table.collapse") : t("table.expand")}
                 aria-expanded={isExpanded(row.node.id)}
                 onclick={() => toggles(row.node)}
               >
@@ -323,7 +327,7 @@
           <td class="num alloc">{formatBytes(row.node.sizeAlloc)}</td>
           <td class="num apparent">{formatBytes(row.node.sizeApparent)}</td>
           <td class="num items">
-            {row.node.kind === "directory" ? row.node.children.toLocaleString() : "—"}
+            {row.node.kind === "directory" ? formatNumber(row.node.children) : "—"}
           </td>
         </tr>
       {/each}
@@ -338,15 +342,15 @@
     <p class="empty err" role="alert">
       {errorMessage(error)}
       {#if errorDocs(error)}
-        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
       {/if}
     </p>
   {/if}
   {#if !hasRoot}
-    <p class="empty">Select a snapshot to see its tree.</p>
+    <p class="empty">{t("table.noSnapshot")}</p>
   {/if}
   {#if hasRoot && rows.length === 0}
-    <p class="empty">No items in this snapshot.</p>
+    <p class="empty">{t("table.empty")}</p>
   {/if}
 </div>
 

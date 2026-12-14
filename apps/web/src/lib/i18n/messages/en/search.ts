@@ -1,0 +1,21 @@
+export default {
+  name: "Name",
+  namePlaceholder: "contains…",
+  extension: "Extension",
+  kind: "Kind",
+  any: "any",
+  kinds: {
+    file: "file",
+    directory: "directory",
+    symlink: "symlink",
+    special: "special",
+  },
+  minBytes: "Min bytes",
+  maxBytes: "Max bytes",
+  search: "Search",
+  searching: "Searching",
+  searchingEllipsis: "Searching…",
+  noMatches: "No matches.",
+  allocated: "Allocated",
+  apparent: "Apparent",
+} as const;

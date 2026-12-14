@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { NodeKind } from "@mish/api-types";
 
-  import { nodeGlyph } from "../lib/node-glyph.js";
+  import { kindLabel, nodeGlyph } from "../lib/node-glyph.js";
 
   interface Props {
     kind: NodeKind;
@@ -22,7 +22,7 @@
 <span
   class="icon"
   role={decorative ? undefined : "img"}
-  aria-label={decorative ? undefined : kind}
+  aria-label={decorative ? undefined : kindLabel(kind)}
   aria-hidden={decorative ? "true" : undefined}
   style="width: {size}px; height: {size}px"
 >

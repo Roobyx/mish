@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
 
   import { formatAgo, formatBytes } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
   import { scanRootLabel } from "../lib/mounts.js";
   import { stateMeta } from "../lib/scan-state.js";
 
@@ -63,9 +64,9 @@
       {#if selected}
         {scanRootLabel(selected, drives)}
       {:else if scans.length > 0}
-        Select snapshot
+        {t("scanSwitcher.selectSnapshot")}
       {:else}
-        No snapshots
+        {t("scanSwitcher.noSnapshots")}
       {/if}
     </span>
     {#if selected}
@@ -81,7 +82,7 @@
   </button>
 
   {#if open}
-    <ul class="menu" role="listbox" aria-label="Snapshots">
+    <ul class="menu" role="listbox" aria-label={t("scanSwitcher.snapshots")}>
       {#each scans as scan (scan.id)}
         {@const meta = stateMeta(scan.state)}
         <li>
@@ -96,7 +97,10 @@
             <span class="option-main">
               <span class="option-title">{scanRootLabel(scan, drives)}</span>
               <span class="option-meta" title={scan.roots.join(", ")}>
-                {formatBytes(scan.bytesAlloc)} · {formatAgo(scan.finishedAtMs ?? scan.startedAtMs)}
+                {t("scanSwitcher.optionMeta", {
+                  size: formatBytes(scan.bytesAlloc),
+                  ago: formatAgo(scan.finishedAtMs ?? scan.startedAtMs),
+                })}
               </span>
             </span>
             <span class="state {meta.tone}">

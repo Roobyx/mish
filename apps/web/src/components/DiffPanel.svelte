@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { DiffEntry, DiffResult } from "../lib/api.js";
   import { errorDocs, errorMessage, getDiff } from "../lib/api.js";
-  import { formatBytes } from "../lib/format.js";
+  import { formatBytes, formatNumber } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
 
   import Spinner from "./Spinner.svelte";
 
@@ -18,7 +19,7 @@
   }
 
   interface Section {
-    title: string;
+    kind: "grown" | "shrunk" | "added" | "removed";
     entries: DiffEntry[];
     compare: boolean;
     sizeKey: "before" | "after";
@@ -43,10 +44,10 @@
 
   function buildSections(data: DiffResult): Section[] {
     return [
-      { title: "Grown", entries: data.grown, compare: true, sizeKey: "after", sign: 1 },
-      { title: "Shrunk", entries: data.shrunk, compare: true, sizeKey: "after", sign: -1 },
-      { title: "Added", entries: data.added, compare: false, sizeKey: "after", sign: 1 },
-      { title: "Removed", entries: data.removed, compare: false, sizeKey: "before", sign: -1 },
+      { kind: "grown", entries: data.grown, compare: true, sizeKey: "after", sign: 1 },
+      { kind: "shrunk", entries: data.shrunk, compare: true, sizeKey: "after", sign: -1 },
+      { kind: "added", entries: data.added, compare: false, sizeKey: "after", sign: 1 },
+      { kind: "removed", entries: data.removed, compare: false, sizeKey: "before", sign: -1 },
     ];
   }
 
@@ -97,50 +98,50 @@
 <div class="diff">
   <div class="toolbar">
     <label>
-      <span>Baseline</span>
-      <select bind:value={otherId} aria-label="Baseline scan">
-        <option value="" disabled>Select baseline</option>
+      <span>{t("diff.baseline")}</span>
+      <select bind:value={otherId} aria-label={t("diff.baselineScan")}>
+        <option value="" disabled>{t("diff.selectBaseline")}</option>
         {#each candidates as scan (scan.id)}
           <option value={scan.id}>{scan.roots.join(", ") || scan.id}</option>
         {/each}
       </select>
     </label>
     {#if loading && result}
-      <span class="busy" role="status" aria-label="Comparing snapshots">
-        <Spinner size={12} label="Comparing snapshots" />
-        <span>Comparing…</span>
+      <span class="busy" role="status" aria-label={t("diff.comparingSnapshots")}>
+        <Spinner size={12} label={t("diff.comparingSnapshots")} />
+        <span>{t("diff.comparing")}</span>
       </span>
     {/if}
   </div>
 
   {#if candidates.length === 0}
-    <p class="state">No other completed scans to compare against.</p>
+    <p class="state">{t("diff.noCandidates")}</p>
   {:else if otherId.length === 0}
-    <p class="state">Select a baseline scan to compare.</p>
+    <p class="state">{t("diff.pickBaseline")}</p>
   {:else if loading && !result}
-    <p class="state" role="status" aria-label="Comparing snapshots">
-      <Spinner size={16} label="Comparing snapshots" />
-      <span>Comparing…</span>
+    <p class="state" role="status" aria-label={t("diff.comparingSnapshots")}>
+      <Spinner size={16} label={t("diff.comparingSnapshots")} />
+      <span>{t("diff.comparing")}</span>
     </p>
   {:else if error}
     <p class="state err" role="alert">
       {errorMessage(error)}
       {#if errorDocs(error)}
-        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
       {/if}
     </p>
   {:else if result}
     <dl class="totals">
       <div>
-        <dt>Before</dt>
+        <dt>{t("diff.before")}</dt>
         <dd>{formatBytes(result.totals.before)}</dd>
       </div>
       <div>
-        <dt>After</dt>
+        <dt>{t("diff.after")}</dt>
         <dd>{formatBytes(result.totals.after)}</dd>
       </div>
       <div>
-        <dt>Δ</dt>
+        <dt>{t("diff.delta")}</dt>
         <dd class:pos={result.totals.delta > 0} class:neg={result.totals.delta < 0}>
           {result.totals.delta > 0 ? "+" : result.totals.delta < 0 ? "−" : ""}{formatBytes(
             Math.abs(result.totals.delta),
@@ -148,42 +149,42 @@
         </dd>
       </div>
       <div>
-        <dt>Added</dt>
+        <dt>{t("diff.added")}</dt>
         <dd class="pos">+{formatBytes(result.totals.added)}</dd>
       </div>
       <div>
-        <dt>Removed</dt>
+        <dt>{t("diff.removed")}</dt>
         <dd class="neg">−{formatBytes(result.totals.removed)}</dd>
       </div>
     </dl>
 
-    {#each sections as section (section.title)}
+    {#each sections as section (section.kind)}
       <section class="block">
         <h3>
-          {section.title}
-          <span class="muted">{section.entries.length.toLocaleString()}</span>
+          {t(`diff.sections.${section.kind}`)}
+          <span class="muted">{formatNumber(section.entries.length)}</span>
         </h3>
         {#if section.entries.length === 0}
-          <p class="muted small">None.</p>
+          <p class="muted small">{t("diff.none")}</p>
         {:else}
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Path</th>
+                  <th>{t("diff.path")}</th>
                   {#if section.compare}
-                    <th class="num">Before</th>
-                    <th class="num">After</th>
-                    <th class="num">Δ</th>
+                    <th class="num">{t("diff.before")}</th>
+                    <th class="num">{t("diff.after")}</th>
+                    <th class="num">{t("diff.delta")}</th>
                   {:else}
-                    <th class="num">Size</th>
+                    <th class="num">{t("diff.size")}</th>
                   {/if}
                 </tr>
               </thead>
               <tbody>
                 {#each section.entries.slice(0, ROW_LIMIT) as entry (entry.path)}
                   <tr>
-                    <td class="ellipsis" title={entry.path}>{entry.path}</td>
+                    <td class="ellipsis" dir="ltr" title={entry.path}>{entry.path}</td>
                     {#if section.compare}
                       <td class="num">{formatBytes(entry.before)}</td>
                       <td class="num">{formatBytes(entry.after)}</td>
@@ -203,7 +204,7 @@
             </table>
             {#if section.entries.length > ROW_LIMIT}
               <p class="muted small">
-                Showing first {ROW_LIMIT} of {section.entries.length.toLocaleString()}.
+                {t("diff.showingFirst", { shown: ROW_LIMIT, total: section.entries.length })}
               </p>
             {/if}
           </div>

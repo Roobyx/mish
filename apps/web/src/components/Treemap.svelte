@@ -2,7 +2,9 @@
   import type { NodeKind, Tile } from "@mish/api-types";
 
   import { colorForExtension, colorForKey, extensionOf, type ColorMode } from "../lib/color.js";
-  import { formatBytes, percent } from "../lib/format.js";
+  import { formatBytes, formatPercent, percent } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
+
   import { kindLabel, nodeGlyph } from "../lib/node-glyph.js";
   import { tooltipStyle } from "../lib/tooltip.js";
 
@@ -193,7 +195,7 @@
     bind:this={canvas}
     role="button"
     tabindex="0"
-    aria-label="Disk usage treemap"
+    aria-label={t("charts.treemap.label")}
     onclick={handleClick}
     onmousemove={handleMove}
     onmouseleave={handleLeave}
@@ -211,7 +213,13 @@
       {#if hovered.label}
         <span class="label">{hovered.label}</span>
       {/if}
-      <span>{kindLabel(hovered.kind)} · {formatBytes(hovered.size)} · {hoverPercent.toFixed(1)}%</span>
+      <span>
+        {t("charts.kindSizeShare", {
+          kind: kindLabel(hovered.kind),
+          size: formatBytes(hovered.size),
+          share: formatPercent(hoverPercent, 1),
+        })}
+      </span>
     </div>
   {/if}
 </div>

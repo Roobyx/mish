@@ -2,7 +2,8 @@
   import type { HistogramBucket } from "@mish/api-types";
 
   import { colorForKey } from "../lib/color.js";
-  import { formatBytes } from "../lib/format.js";
+  import { bucketLabel } from "../lib/bucket-labels.js";
+  import { formatBytes, formatNumber } from "../lib/format.js";
 
   interface Props {
     items: HistogramBucket[];
@@ -19,14 +20,14 @@
   <ul>
     {#each items as bucket (bucket.key)}
       <li>
-        <span class="label" title={bucket.label}>{bucket.label}</span>
+        <span class="label" title={bucketLabel(bucket.label)}>{bucketLabel(bucket.label)}</span>
         <span class="track">
           <span
             class="fill"
             style="width: {(bucket.size / max) * 100}%; background: {colorForKey(bucket.key)}"
           ></span>
         </span>
-        <span class="count">{bucket.count.toLocaleString()}</span>
+        <span class="count">{formatNumber(bucket.count)}</span>
         <span class="size">{formatBytes(bucket.size)}</span>
       </li>
     {/each}

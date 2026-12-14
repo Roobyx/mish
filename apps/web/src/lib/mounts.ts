@@ -1,5 +1,7 @@
 import type { DriveInfo, ScanSummary } from "@mish/api-types";
 
+import { t } from "./i18n/state.svelte.js";
+
 /** Host paths that are infrastructure rather than user data on Linux. */
 export const SYSTEM_MOUNT_PATHS = ["/tmp", "/var/log", "/boot/efi"] as const;
 
@@ -16,7 +18,7 @@ export function isSystemMount(path: string): boolean {
 /** Display name for a host mount. `/` is the absolute root of the host. */
 export function mountLabel(path: string): string {
   const normalized = normalizeMountPath(path);
-  return normalized === "/" ? "Absolute root" : normalized;
+  return normalized === "/" ? t("drives.mounts.absoluteRoot") : normalized;
 }
 
 /**

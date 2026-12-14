@@ -5,6 +5,8 @@
 
   import { getProgress, listScans } from "../lib/api.js";
   import { formatBytes } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
+  import { stateMeta } from "../lib/scan-state.js";
 
   interface Props {
     onfinished: (scanId: string) => void;
@@ -48,18 +50,20 @@
 </script>
 
 {#if active.length > 0}
-  <aside class="toasts" aria-live="polite" aria-label="Running scans">
+  <aside class="toasts" aria-live="polite" aria-label={t("progress.runningScans")}>
     {#each active as scan (scan.scanId)}
       <div class="toast">
         <div class="row">
           <span class="dot"></span>
-          <strong>Scanning</strong>
-          <span class="state">{scan.state}</span>
+          <strong>{t("progress.scanning")}</strong>
+          <span class="state">{stateMeta(scan.state).label}</span>
         </div>
-        <div class="path" title={scan.currentPath ?? ""}>{scan.currentPath ?? "starting…"}</div>
+        <div class="path" dir="ltr" title={scan.currentPath ?? ""}>
+          {scan.currentPath ?? t("progress.starting")}
+        </div>
         <div class="stats">
-          <span>{scan.files.toLocaleString()} files</span>
-          <span>{scan.dirs.toLocaleString()} dirs</span>
+          <span>{t("common.files", { count: scan.files })}</span>
+          <span>{t("common.dirs", { count: scan.dirs })}</span>
           <span>{formatBytes(scan.bytesAlloc)}</span>
         </div>
         <div class="bar"><div class="fill"></div></div>

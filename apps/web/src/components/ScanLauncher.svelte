@@ -3,6 +3,7 @@
 
   import type { HostMount } from "@mish/api-types";
   import { createScan, errorDocs, errorMessage, getConfig, getHostMounts } from "../lib/api.js";
+  import { t } from "../lib/i18n/state.svelte.js";
   import { isSystemMount, mountLabel, orderMounts } from "../lib/mounts.js";
 
   import Icon from "./Icon.svelte";
@@ -23,6 +24,8 @@
   let busy = $state(false);
 
   const orderedMounts = $derived(orderMounts(mounts));
+  // Split around the path so it renders as code without HTML in the message.
+  const hintParts = $derived(t("launcher.hint", { path: "\u0000" }).split("\u0000"));
 
   onMount(() => {
     void (async () => {
@@ -57,7 +60,7 @@
       .map((value) => value.trim())
       .filter((value) => value.length > 0);
     if (roots.length === 0) {
-      error = "Enter at least one root path.";
+      error = t("launcher.needRoot");
       return;
     }
     busy = true;
@@ -78,13 +81,12 @@
 
 <section class="launcher">
   <p class="hint">
-    The host filesystem is mounted read-only at <code>{hostRoot}</code>. Pick a drive or mount, or
-    type one or more paths (one per line, or comma-separated). Scans are read-only.
+    {hintParts[0]}<code dir="ltr">{hostRoot}</code>{hintParts[1] ?? ""}
   </p>
 
   {#if orderedMounts.length > 0}
     <fieldset class="mounts" disabled={busy}>
-      <legend>Drive / mount on the host</legend>
+      <legend>{t("launcher.mountsLegend")}</legend>
       <ul class="mount-list">
         {#each orderedMounts as mount (mount.path)}
           {@const system = isSystemMount(mount.path)}
@@ -101,18 +103,18 @@
                 <Icon name="hard-drive" size={16} />
               </span>
               <span class="mount-main">
-                <span class="mount-name">{mountLabel(mount.path)}</span>
+                <span class="mount-name" dir="auto">{mountLabel(mount.path)}</span>
                 <span class="mount-meta" title="{mount.device} {mount.fstype}">
-                  {mount.fstype || "unknown filesystem"}
+                  {mount.fstype || t("launcher.unknownFs")}
                   {mount.device ? ` · ${mount.device}` : ""}
                 </span>
               </span>
               <span class="mount-side">
                 {#if system}
-                  <span class="sys-badge">System mount point</span>
+                  <span class="sys-badge">{t("launcher.systemMount")}</span>
                 {/if}
                 {#if picked}
-                  <span class="picked" aria-label="Selected">
+                  <span class="picked" aria-label={t("launcher.selected")}>
                     <Icon name="check" size={13} />
                   </span>
                 {/if}
@@ -126,32 +128,34 @@
 
   <form onsubmit={submit}>
     <div class="field">
-      <label for="scan-roots">Root paths</label>
+      <label for="scan-roots">{t("launcher.rootPaths")}</label>
       <div class="path-row">
         <input
           id="scan-roots"
           type="text"
+          dir="ltr"
           bind:value={rootsText}
           placeholder="{hostRoot}, {hostRoot}/mnt/data"
           disabled={busy}
         />
         <button type="submit" disabled={busy}>
           <Icon name="scan" size={14} />
-          {busy ? "Scanning…" : "Scan"}
+          {busy ? t("launcher.scanning") : t("launcher.scan")}
         </button>
       </div>
     </div>
 
     <label class="cross">
       <input type="checkbox" bind:checked={crossFs} disabled={busy} />
-      <span>Include other mounted filesystems (otherwise it stops at mount boundaries)</span>
+      <span>{t("launcher.crossFs")}</span>
     </label>
 
     <div class="field">
-      <label for="scan-exclusions">Exclude paths (globs, one per line or comma-separated)</label>
+      <label for="scan-exclusions">{t("launcher.exclude")}</label>
       <input
         id="scan-exclusions"
         type="text"
+        dir="ltr"
         bind:value={excludeText}
         placeholder="{hostRoot}/mnt/piDrive, {hostRoot}/mnt/backupDrive"
         disabled={busy}
@@ -160,9 +164,9 @@
   </form>
 
   {#if busy}
-    <p class="busy" role="status" aria-label="Starting the scan">
-      <Spinner size={12} label="Starting the scan" />
-      <span>Starting the scan…</span>
+    <p class="busy" role="status" aria-label={t("launcher.starting")}>
+      <Spinner size={12} label={t("launcher.starting")} />
+      <span>{t("launcher.startingEllipsis")}</span>
     </p>
   {/if}
 
@@ -170,7 +174,7 @@
     <p class="error" role="alert">
       {errorMessage(error)}
       {#if errorDocs(error)}
-        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+        <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
       {/if}
     </p>
   {/if}

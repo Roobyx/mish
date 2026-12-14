@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { DriveInfo } from "@mish/api-types";
 
-  import { formatBytes, percent } from "../lib/format.js";
+  import { formatBytes, formatPercent, percent } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
   import { usageColor } from "../lib/color.js";
 
   interface Props {
@@ -17,13 +18,23 @@
   const color = $derived.by(() => usageColor(usedPct));
   const label = $derived.by(() =>
     total > 0
-      ? `${formatBytes(free)} free of ${formatBytes(total)} · ${usedPct.toFixed(0)}% used`
+      ? t("drives.stats.summary", {
+          free: formatBytes(free),
+          total: formatBytes(total),
+          percent: formatPercent(usedPct, 0),
+        })
       : "",
   );
   const detail = $derived.by(() => {
     const entry = drive;
     if (!entry) return "";
-    return `${entry.path} (${entry.containerPath}) · ${formatBytes(used)} used · ${formatBytes(free)} free of ${formatBytes(total)}`;
+    return t("drives.stats.detail", {
+      path: entry.path,
+      containerPath: entry.containerPath,
+      used: formatBytes(used),
+      free: formatBytes(free),
+      total: formatBytes(total),
+    });
   });
 </script>
 

@@ -3,6 +3,8 @@
 
   import { colorForKey } from "../lib/color.js";
   import { formatBytes } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
+
   import { bubblePacking } from "../lib/layout.js";
   import { kindLabel, nodeGlyph } from "../lib/node-glyph.js";
   import { tooltipStyle } from "../lib/tooltip.js";
@@ -50,13 +52,17 @@
 </script>
 
 <div class="bubble" bind:this={container}>
-  <svg viewBox="0 0 {VIEW} {VIEW}" role="group" aria-label="Bubble chart of disk usage">
+  <svg viewBox="0 0 {VIEW} {VIEW}" role="group" aria-label={t("charts.bubble.label")}>
     {#each circles as circle (circle.node.id)}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions a11y_no_static_element_interactions a11y_no_noninteractive_tabindex -->
       <g
         role="button"
         tabindex="0"
-        aria-label={`${circle.node.name}, ${kindLabel(circle.node.kind)}, ${formatBytes(circle.node.size)}`}
+        aria-label={t("charts.nodeSummary", {
+          name: circle.node.name,
+          kind: kindLabel(circle.node.kind),
+          size: formatBytes(circle.node.size),
+        })}
         onclick={() => onselect(circle.node)}
         onkeydown={(event) => handleKeydown(event, circle.node)}
         onmousemove={(event) => handleMove(event, circle.node)}
@@ -114,7 +120,9 @@
         <NodeIcon kind={hovered.node.kind} size={12} decorative />
         <span class="tooltip-name">{hovered.node.name}</span>
       </strong>
-      <span>{kindLabel(hovered.node.kind)} · {formatBytes(hovered.node.size)}</span>
+      <span>
+        {t("charts.kindSize", { kind: kindLabel(hovered.node.kind), size: formatBytes(hovered.node.size) })}
+      </span>
     </div>
   {/if}
 </div>

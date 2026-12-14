@@ -1,5 +1,7 @@
 import type { NodeKind } from "@mish/api-types";
 
+import { t } from "./i18n/state.svelte.js";
+
 /** A filled silhouette plus an optional detail line, both on a 16×16 grid. */
 export interface NodeGlyph {
   body: string;
@@ -34,14 +36,5 @@ export function nodeGlyph(kind: NodeKind): NodeGlyph {
 
 /** Human label for a node kind, e.g. for tooltips and accessibility text. */
 export function kindLabel(kind: NodeKind): string {
-  switch (kind) {
-    case "directory":
-      return "Folder";
-    case "symlink":
-      return "Symlink";
-    case "special":
-      return "Special";
-    default:
-      return "File";
-  }
+  return t(`charts.kinds.${kind}`);
 }

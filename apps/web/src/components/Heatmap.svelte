@@ -1,7 +1,10 @@
 <script lang="ts">
   import type { HeatmapResponse } from "@mish/api-types";
 
+  import { bucketLabel } from "../lib/bucket-labels.js";
   import { formatBytes } from "../lib/format.js";
+  import { t } from "../lib/i18n/state.svelte.js";
+
 
   interface Props {
     heatmap: HeatmapResponse;
@@ -30,7 +33,7 @@
 
   <div class="age-axis">
     {#each heatmap.ageBuckets as label (label)}
-      <span>{label}</span>
+      <span>{bucketLabel(label)}</span>
     {/each}
   </div>
   <div class="grid" style="--cols: {heatmap.sizeBuckets.length}">
@@ -39,21 +42,24 @@
         <div
           class="cell"
           style="--i: {intensity(cell.bytes)}"
-          title="{heatmap.ageBuckets[ageIndex]} · {heatmap.sizeBuckets[sizeIndex]} · {cell.count.toLocaleString()} files · {formatBytes(
-            cell.bytes,
-          )}"
+          title={t("charts.heatmap.cellTitle", {
+            age: bucketLabel(heatmap.ageBuckets[ageIndex] ?? ""),
+            sizeBucket: heatmap.sizeBuckets[sizeIndex] ?? "",
+            count: cell.count,
+            size: formatBytes(cell.bytes),
+          })}
         ></div>
       {/each}
     {/each}
   </div>
 
   <div class="legend">
-    <span class="muted">less</span>
+    <span class="muted">{t("charts.heatmap.less")}</span>
     <span class="swatch" style="--i: 0.15"></span>
     <span class="swatch" style="--i: 0.45"></span>
     <span class="swatch" style="--i: 0.75"></span>
     <span class="swatch" style="--i: 1"></span>
-    <span class="muted">more (bytes)</span>
+    <span class="muted">{t("charts.heatmap.more")}</span>
   </div>
 </div>
 
