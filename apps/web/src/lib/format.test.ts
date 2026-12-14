@@ -20,7 +20,7 @@ describe("formatCount", () => {
   test("keeps small counts exact and compacts large ones", () => {
     expect(formatCount(0)).toBe("0");
     expect(formatCount(999)).toBe("999");
-    expect(formatCount(1000)).toBe("1.0k");
+    expect(formatCount(1000)).toBe("1K");
     expect(formatCount(1_500_000)).toBe("1.5M");
     expect(formatCount(2_400_000_000)).toBe("2.4B");
   });

@@ -2,7 +2,9 @@
   import type { DriveInfo, HealthResponse, ScanSummary } from "@mish/api-types";
 
   import { deleteScan, downloadExport, errorDocs, errorMessage, runGc } from "../lib/api.js";
-  import { formatAgo, formatBytes } from "../lib/format.js";
+  import { formatAgo, formatBytes, formatDateTime } from "../lib/format.js";
+  import { LOCALES, type LocaleId } from "../lib/i18n/locales.js";
+  import { locale, setLocale, t } from "../lib/i18n/state.svelte.js";
   import { scanRootLabel } from "../lib/mounts.js";
   import { stateMeta } from "../lib/scan-state.js";
   import { LAYOUTS, type LayoutId } from "../lib/shell-layout.js";
@@ -69,7 +71,7 @@
     error = null;
     try {
       await downloadExport(scan.id, "csv");
-      notice = `Exported ${scanRootLabel(scan, drives)} as CSV`;
+      notice = t("settings.manage.exported", { root: scanRootLabel(scan, drives) });
     } catch (cause) {
       error = cause;
     }
@@ -92,7 +94,7 @@
       for (const scan of targets) await deleteScan(scan.id);
       checked = new Set<string>();
       await onchanged();
-      notice = `Deleted ${targets.length} snapshot${targets.length === 1 ? "" : "s"}.`;
+      notice = t("settings.manage.deleted", { count: targets.length });
     } catch (cause) {
       error = cause;
     } finally {
@@ -110,9 +112,7 @@
       const result = await runGc(3);
       checked = new Set<string>();
       await onchanged();
-      notice = `Garbage collection removed ${result.removed.length} snapshot${
-        result.removed.length === 1 ? "" : "s"
-      }.`;
+      notice = t("settings.manage.gcRemoved", { count: result.removed.length });
     } catch (cause) {
       error = cause;
     } finally {
@@ -122,31 +122,31 @@
   }
 
   function formatDate(scan: ScanSummary): string {
-    return new Date(timestampOf(scan)).toLocaleString();
+    return formatDateTime(timestampOf(scan));
   }
 
   function formatUptime(seconds: number): string {
     if (!Number.isFinite(seconds) || seconds <= 0) return "—";
     const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes}m`;
+    if (minutes < 60) return t("settings.uptime.minutes", { m: minutes });
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours}h ${minutes % 60}m`;
-    return `${Math.floor(hours / 24)}d ${hours % 24}h`;
+    if (hours < 24) return t("settings.uptime.hoursMinutes", { h: hours, m: minutes % 60 });
+    return t("settings.uptime.daysHours", { d: Math.floor(hours / 24), h: hours % 24 });
   }
 </script>
 
 <div class="settings">
   <div class="settings-head">
-    <p>Runtime status and snapshot management.</p>
+    <p>{t("settings.intro")}</p>
   </div>
 
   <section class="panel">
     <div class="panel-head">
       <div class="title">
         <Icon name="plug" size={15} />
-        <h2>Runtime</h2>
+        <h2>{t("settings.runtime.title")}</h2>
       </div>
-      <span class="muted">status</span>
+      <span class="muted">{t("settings.runtime.status")}</span>
     </div>
     <div class="connection-grid">
       <article
@@ -156,18 +156,18 @@
       >
         <div class="status-head">
           <Icon name="plug" size={16} />
-          <span>API server</span>
+          <span>{t("settings.runtime.apiServer")}</span>
           <span
             class="badge"
             class:ok={Boolean(health && !healthError)}
             class:err={Boolean(healthError)}
           >
             {#if healthError}
-              unreachable
+              {t("settings.runtime.unreachable")}
             {:else if health}
               {health.status}
             {:else}
-              connecting…
+              {t("settings.runtime.connecting")}
             {/if}
           </span>
         </div>
@@ -175,12 +175,15 @@
           {#if healthError}
             {errorMessage(healthError)}
             {#if errorDocs(healthError)}
-              <a class="error-fix" href={errorDocs(healthError)} target="_blank" rel="noreferrer">How to fix</a>
+              <a class="error-fix" href={errorDocs(healthError)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
             {/if}
           {:else if health}
-            protocol v{health.protocol} · uptime {formatUptime(health.uptimeS)}
+            {t("settings.runtime.protocolUptime", {
+              protocol: String(health.protocol),
+              uptime: formatUptime(health.uptimeS),
+            })}
           {:else}
-            Waiting for the first health response.
+            {t("settings.runtime.waitingHealth")}
           {/if}
         </p>
       </article>
@@ -192,16 +195,16 @@
       >
         <div class="status-head">
           <Icon name="server" size={16} />
-          <span>Scan core</span>
+          <span>{t("settings.runtime.scanCore")}</span>
           <span
             class="badge"
             class:ok={Boolean(health?.core.connected)}
             class:muted={!health?.core.connected}
           >
             {#if health}
-              {health.core.connected ? "connected" : "idle"}
+              {health.core.connected ? t("settings.runtime.connected") : t("settings.runtime.idle")}
             {:else}
-              unknown
+              {t("settings.runtime.unknown")}
             {/if}
           </span>
         </div>
@@ -209,7 +212,7 @@
           {#if health}
             {health.core.version ? `v${health.core.version} · ` : ""}{health.core.socket}
           {:else}
-            No health information yet.
+            {t("settings.runtime.noHealth")}
           {/if}
         </p>
       </article>
@@ -217,10 +220,10 @@
       <article class="status-card">
         <div class="status-head">
           <Icon name="shield" size={16} />
-          <span>Access</span>
-          <span class="badge muted">read-only</span>
+          <span>{t("settings.runtime.access")}</span>
+          <span class="badge muted">{t("settings.runtime.readOnly")}</span>
         </div>
-        <p class="status-detail">No telemetry · snapshots stay on this host.</p>
+        <p class="status-detail">{t("settings.runtime.privacy")}</p>
       </article>
     </div>
   </section>
@@ -229,14 +232,14 @@
     <div class="panel-head">
       <div class="title">
         <Icon name="palette" size={15} />
-        <h2>Appearance</h2>
+        <h2>{t("settings.appearance.title")}</h2>
       </div>
-      <span class="muted">stored in this browser</span>
+      <span class="muted">{t("settings.appearance.storedHere")}</span>
     </div>
     <ThemeGrid {theme} onselect={ontheme} />
     <div class="layout-picker">
-      <span class="layout-label">Layout</span>
-      <div class="layout-options" role="group" aria-label="Layout">
+      <span class="layout-label">{t("appearance.layout")}</span>
+      <div class="layout-options" role="group" aria-label={t("appearance.layout")}>
         {#each LAYOUTS as entry (entry.id)}
           <button
             type="button"
@@ -249,8 +252,8 @@
               <Icon name={entry.id === "floating" ? "layers" : "grid"} size={14} />
             </span>
             <span class="layout-choice-main">
-              <span class="layout-choice-name">{entry.name}</span>
-              <span class="layout-choice-desc">{entry.description}</span>
+              <span class="layout-choice-name">{t(`appearance.layouts.${entry.id}.name`)}</span>
+              <span class="layout-choice-desc">{t(`appearance.layouts.${entry.id}.description`)}</span>
             </span>
             {#if entry.id === layout}
               <span class="layout-tick"><Icon name="check" size={13} /></span>
@@ -259,15 +262,33 @@
         {/each}
       </div>
     </div>
+    <div class="layout-picker">
+      <label class="layout-label" for="settings-language">{t("common.language")}</label>
+      <div class="language-row">
+        <select
+          id="settings-language"
+          class="language-select"
+          value={locale()}
+          onchange={(event) => void setLocale(event.currentTarget.value as LocaleId)}
+        >
+          {#each LOCALES as entry (entry.id)}
+            <option value={entry.id} lang={entry.id} dir={entry.dir}>
+              {entry.name === entry.english ? entry.name : `${entry.name} — ${entry.english}`}
+            </option>
+          {/each}
+        </select>
+        <span class="muted">{t("settings.language.hint")}</span>
+      </div>
+    </div>
   </section>
 
   <section class="panel">
     <div class="panel-head">
       <div class="title">
         <Icon name="hard-drive" size={15} />
-        <h2>Scan management</h2>
+        <h2>{t("settings.manage.title")}</h2>
       </div>
-      <span class="muted">{scans.length} snapshot{scans.length === 1 ? "" : "s"}</span>
+      <span class="muted">{t("common.snapshots", { count: scans.length })}</span>
     </div>
 
     <div class="manage">
@@ -279,21 +300,21 @@
             disabled={scans.length === 0 || busy}
             onchange={toggleAll}
           />
-          <span>Select all</span>
+          <span>{t("settings.manage.selectAll")}</span>
         </label>
         <span class="selected-count">
-          {selectedScans.length} selected
+          {t("common.selected", { count: selectedScans.length })}
         </span>
         <span class="spacer"></span>
         <button
           type="button"
           class="action"
           disabled={selectedScans.length !== 1 || selectedScans[0]?.state !== "completed" || busy}
-          title="Select exactly one completed snapshot to export it as CSV"
+          title={t("settings.manage.exportCsvHint")}
           onclick={exportSelected}
         >
           <Icon name="download" size={13} />
-          Export CSV
+          {t("settings.manage.exportCsv")}
         </button>
         <button
           type="button"
@@ -302,17 +323,17 @@
           onclick={() => (confirm = "delete")}
         >
           <Icon name="trash" size={13} />
-          Delete
+          {t("common.delete")}
         </button>
         <button
           type="button"
           class="action"
           disabled={scans.length <= 3 || busy}
-          title="Delete all but the 3 most recent snapshots"
+          title={t("settings.manage.gcHint")}
           onclick={() => (confirm = "gc")}
         >
           <Icon name="refresh" size={13} />
-          GC · keep 3
+          {t("settings.manage.gc")}
         </button>
       </div>
 
@@ -323,7 +344,7 @@
         <p class="error" role="alert">
         {errorMessage(error)}
         {#if errorDocs(error)}
-          <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">How to fix</a>
+          <a class="error-fix" href={errorDocs(error)} target="_blank" rel="noreferrer">{t("common.howToFix")}</a>
         {/if}
       </p>
       {/if}
@@ -331,20 +352,20 @@
       {#if scans.length === 0}
         <div class="empty">
           <Icon name="scan" size={26} />
-          <p>No snapshots yet. Start one with <strong>+ New scan</strong> in the header.</p>
+          <p>{@html t("settings.manage.empty")}</p>
         </div>
       {:else}
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th class="pick"><span class="sr-only">Select</span></th>
-                <th>Root</th>
-                <th>State</th>
-                <th>Time</th>
-                <th class="num">Size</th>
-                <th class="num">Items</th>
-                <th><span class="sr-only">Actions</span></th>
+                <th class="pick"><span class="sr-only">{t("settings.manage.select")}</span></th>
+                <th>{t("settings.manage.root")}</th>
+                <th>{t("settings.manage.state")}</th>
+                <th>{t("settings.manage.time")}</th>
+                <th class="num">{t("settings.manage.size")}</th>
+                <th class="num">{t("settings.manage.items")}</th>
+                <th><span class="sr-only">{t("settings.manage.actions")}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -355,13 +376,13 @@
                     <input
                       type="checkbox"
                       checked={checked.has(scan.id)}
-                      aria-label="Select {scanRootLabel(scan, drives)}"
+                      aria-label={t("settings.manage.selectRoot", { root: scanRootLabel(scan, drives) })}
                       onchange={() => toggle(scan.id)}
                     />
                   </td>
                   <td>
                     <span class="root">{scanRootLabel(scan, drives)}</span>
-                    <span class="path" title={scan.roots.join(", ")}>{scan.roots.join(", ")}</span>
+                    <span class="path" dir="ltr" title={scan.roots.join(", ")}>{scan.roots.join(", ")}</span>
                   </td>
                   <td>
                     <span class="state {meta.tone}">
@@ -372,7 +393,10 @@
                   <td class="when" title={formatDate(scan)}>{formatAgo(timestampOf(scan))}</td>
                   <td class="num">{formatBytes(scan.bytesAlloc)}</td>
                   <td class="num">
-                    {scan.files.toLocaleString()} files · {scan.dirs.toLocaleString()} dirs
+                    {t("settings.manage.filesDirs", {
+                      files: t("common.files", { count: scan.files }),
+                      dirs: t("common.dirs", { count: scan.dirs }),
+                    })}
                   </td>
                   <td>
                     <div class="row-actions">
@@ -382,14 +406,14 @@
                         disabled={scan.state !== "completed"}
                         onclick={() => void onopen(scan.id)}
                       >
-                        Open
+                        {t("common.open")}
                       </button>
                       {#if scan.state === "completed"}
                         <button
                           type="button"
                           class="action small"
-                          title="Export as CSV"
-                          aria-label="Export {scanRootLabel(scan, drives)} as CSV"
+                          title={t("settings.manage.exportAsCsv")}
+                          aria-label={t("settings.manage.exportRootAsCsv", { root: scanRootLabel(scan, drives) })}
                           onclick={() => void exportScan(scan)}
                         >
                           <Icon name="download" size={13} />
@@ -405,8 +429,8 @@
       {/if}
 
       <p class="hint">
-        Deleting a snapshot removes its index and manifests. Scanned files are never modified.
-        {completed.length} completed snapshot{completed.length === 1 ? "" : "s"} available.
+        {t("settings.manage.hint")}
+        {t("settings.manage.completedAvailable", { count: completed.length })}
       </p>
     </div>
   </section>
@@ -414,23 +438,22 @@
 
 {#if confirm === "delete"}
   <Modal
-    title="Delete snapshots"
-    subtitle="Scanned files are never touched."
+    title={t("settings.confirmDelete.title")}
+    subtitle={t("settings.confirmDelete.subtitle")}
     onclose={() => {
       if (!busy) confirm = null;
     }}
   >
     <p class="confirm-text">
-      Delete {selectedScans.length} snapshot{selectedScans.length === 1 ? "" : "s"}? The index and
-      manifests are removed from the data directory.
+      {t("settings.confirmDelete.body", { count: selectedScans.length })}
     </p>
     <div class="modal-actions">
       <button type="button" class="action" disabled={busy} onclick={() => (confirm = null)}>
-        Cancel
+        {t("common.cancel")}
       </button>
       <button type="button" class="action danger" disabled={busy} onclick={() => void removeSelected()}>
         <Icon name="trash" size={13} />
-        {busy ? "Deleting…" : "Delete"}
+        {busy ? t("settings.confirmDelete.deleting") : t("common.delete")}
       </button>
     </div>
   </Modal>
@@ -438,22 +461,22 @@
 
 {#if confirm === "gc"}
   <Modal
-    title="Garbage collection"
-    subtitle="Keep the 3 most recent snapshots."
+    title={t("settings.confirmGc.title")}
+    subtitle={t("settings.confirmGc.subtitle")}
     onclose={() => {
       if (!busy) confirm = null;
     }}
   >
     <p class="confirm-text">
-      Delete every snapshot except the 3 most recent? Scanned files are never touched.
+      {t("settings.confirmGc.body")}
     </p>
     <div class="modal-actions">
       <button type="button" class="action" disabled={busy} onclick={() => (confirm = null)}>
-        Cancel
+        {t("common.cancel")}
       </button>
       <button type="button" class="action danger" disabled={busy} onclick={() => void collectGarbage()}>
         <Icon name="refresh" size={13} />
-        {busy ? "Collecting…" : "Run GC"}
+        {busy ? t("settings.confirmGc.collecting") : t("settings.confirmGc.run")}
       </button>
     </div>
   </Modal>
@@ -858,6 +881,30 @@
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+  }
+
+  .language-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .language-select {
+    min-width: 14rem;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.8rem;
+  }
+
+  .language-select:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
   }
 
   .layout-options {

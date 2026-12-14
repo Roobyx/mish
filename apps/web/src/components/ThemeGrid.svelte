@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../lib/i18n/state.svelte.js";
   import { THEMES, type ThemeId } from "../lib/theme.js";
 
   import Icon from "./Icon.svelte";
@@ -11,7 +12,7 @@
   let { theme, onselect }: Props = $props();
 </script>
 
-<div class="grid" role="group" aria-label="Colour theme">
+<div class="grid" role="group" aria-label={t("appearance.colourTheme")}>
   {#each THEMES as entry (entry.id)}
     <button
       type="button"
@@ -43,7 +44,7 @@
             <span class="tick"><Icon name="check" size={13} /></span>
           {/if}
         </span>
-        <span class="desc">{entry.description}</span>
+        <span class="desc">{t(`appearance.themes.${entry.id}`)}</span>
       </span>
     </button>
   {/each}
