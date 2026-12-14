@@ -1,11 +1,10 @@
-// English (UK) landing strings. Currently a copy of English, waiting for translation.
-// Replace the values, keep the keys and the {tokens}. Notes for translators are in en.ts.
+// English (UK) landing strings.
 import type { Translation } from "../types.js";
 import type en from "./en.js";
 
 const enGb: Translation<typeof en> = {
   meta: {
-    title: "mish — disk space analyzer for Linux servers",
+    title: "mish — disk space analyser for Linux servers",
     description:
       "Scan a filesystem once, then explore it as an interactive treemap in your browser. Read-only, Docker-aware, JSON-first, and built for servers.",
   },
@@ -36,7 +35,7 @@ const enGb: Translation<typeof en> = {
   },
   hero: {
     title: "Where did the disk space go?",
-    lede: "A read-only disk space analyzer. Index a filesystem once, then walk it in a browser; area is allocated bytes, so the biggest folder is the biggest block.",
+    lede: "A read-only disk space analyser. Index a filesystem once, then walk it in a browser; area is allocated bytes, so the biggest folder is the biggest block.",
     ctaDocker: "Run it with Docker",
     ctaViews: "See the views",
     trust: "Read-only by design. {license}.",
@@ -270,7 +269,7 @@ const enGb: Translation<typeof en> = {
       },
       project: {
         title: "Project",
-        links: { github: "GitHub", changelog: "Changelog", license: "License", issues: "Issues" },
+        links: { github: "GitHub", changelog: "Changelog", license: "Licence", issues: "Issues" },
       },
     },
   },
