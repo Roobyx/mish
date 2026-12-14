@@ -1,15 +1,40 @@
 ---
 import { nav, site } from "../../data/site.js";
+import {
+  getLocale,
+  localeFromUrl,
+  locales,
+  localizedPath,
+  stripLocale,
+  useTranslations,
+} from "../../i18n/index.js";
 import Wordmark from "./Wordmark.astro";
+
+const locale = getLocale(localeFromUrl(Astro.url));
+const t = useTranslations(locale.code);
+
+// The switcher keeps the reader on the same page. The 404 page exists only once, so it sends
+// them to the home page of the chosen language instead.
+const pagePath = stripLocale(Astro.url.pathname);
+const switchPath = /^\/404(\/|\.html)?$/.test(pagePath) ? "/" : pagePath;
+const languages = locales.map((item) => ({
+  ...item,
+  href: localizedPath(switchPath, item.code),
+  current: item.code === locale.code,
+}));
+const navItems = nav.map((item) => ({
+  href: localizedPath(item.href, locale.code),
+  label: t.header.nav[item.id],
+}));
 ---
 
 <header class="site-header" data-header>
   <div class="site-header__inner container">
     <Wordmark />
 
-    <nav class="site-nav" aria-label="Primary">
+    <nav class="site-nav" aria-label={t.header.primaryNav}>
       {
-        nav.map((item) => (
+        navItems.map((item) => (
           <a class="nav-link" href={item.href}>
             {item.label}
           </a>
@@ -18,6 +43,48 @@ import Wordmark from "./Wordmark.astro";
     </nav>
 
     <div class="site-header__actions">
+      <details class="lang" data-lang>
+        <summary class="lang__btn">
+          <svg class="lang__globe" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.25"
+            ></circle>
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.25"
+              d="M1.75 8h12.5M8 1.75c-3.3 3.6-3.3 8.9 0 12.5M8 1.75c3.3 3.6 3.3 8.9 0 12.5"></path>
+          </svg>
+          <span class="sr-only">{t.language.label}:</span>
+          <span class="lang__current" lang={locale.lang}>{locale.label}</span>
+          <svg class="lang__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="square"
+              stroke-width="1.5"
+              d="m4.5 6.5 3.5 3.5 3.5-3.5"></path>
+          </svg>
+        </summary>
+        <nav class="lang__panel" aria-label={t.language.menuLabel}>
+          <ul>
+            {
+              languages.map((item) => (
+                <li>
+                  <a
+                    class="lang__link"
+                    href={item.href}
+                    hreflang={item.lang}
+                    aria-current={item.current ? "page" : undefined}
+                  >
+                    <span lang={item.lang} dir={item.dir}>{item.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </details>
+
       <a class="github" href={site.github} rel="noopener noreferrer" target="_blank" aria-label="GitHub">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path
@@ -28,9 +95,9 @@ import Wordmark from "./Wordmark.astro";
         <span class="github__label">GitHub</span>
       </a>
 
-      <a class="btn btn--primary btn--sm header-cta" href="#install" data-fill>
+      <a class="btn btn--primary btn--sm header-cta" href={localizedPath("/#install", locale.code)} data-fill>
         <span class="btn__fill" aria-hidden="true"></span>
-        <span>Get started</span>
+        <span>{t.header.getStarted}</span>
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path
             fill="none"
@@ -48,7 +115,7 @@ import Wordmark from "./Wordmark.astro";
         aria-controls="site-menu"
         data-menu-btn
       >
-        <span class="menu-btn__text">Menu</span>
+        <span class="menu-btn__text">{t.header.menu}</span>
         <span class="menu-btn__bars" aria-hidden="true">
           <span></span>
           <span></span>
@@ -60,9 +127,9 @@ import Wordmark from "./Wordmark.astro";
 
 <div class="menu" id="site-menu" data-menu hidden>
   <div class="menu__inner container">
-    <nav class="menu__nav" aria-label="Mobile">
+    <nav class="menu__nav" aria-label={t.header.mobileNav}>
       {
-        nav.map((item) => (
+        navItems.map((item) => (
           <a class="menu__link" href={item.href}>
             <span>{item.label}</span>
           </a>
@@ -70,9 +137,9 @@ import Wordmark from "./Wordmark.astro";
       }
     </nav>
     <div class="menu__foot">
-      <a class="btn btn--primary btn--lg" href="#install" data-fill>
+      <a class="btn btn--primary btn--lg" href={localizedPath("/#install", locale.code)} data-fill>
         <span class="btn__fill" aria-hidden="true"></span>
-        <span>Get started</span>
+        <span>{t.header.getStarted}</span>
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path
             fill="none"
@@ -86,6 +153,24 @@ import Wordmark from "./Wordmark.astro";
         GitHub
       </a>
     </div>
+    <nav class="menu__langs" aria-label={t.language.menuLabel}>
+      <ul>
+        {
+          languages.map((item) => (
+            <li>
+              <a
+                class="menu__lang"
+                href={item.href}
+                hreflang={item.lang}
+                aria-current={item.current ? "page" : undefined}
+              >
+                <span lang={item.lang} dir={item.dir}>{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
   </div>
 </div>
 
@@ -135,13 +220,12 @@ import Wordmark from "./Wordmark.astro";
   .nav-link::after {
     content: "";
     position: absolute;
-    right: 0;
+    inset-inline: 0;
     bottom: 0;
-    left: 0;
     height: 1px;
     background: currentColor;
     transform: scaleX(0);
-    transform-origin: left;
+    transform-origin: var(--start);
     transition: transform 0.35s var(--ease-soft);
   }
 
@@ -182,6 +266,98 @@ import Wordmark from "./Wordmark.astro";
     font-family: var(--f-mono);
     font-size: 0.6875rem;
     transition: color 0.25s;
+  }
+
+  .lang {
+    position: relative;
+  }
+
+  .lang__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.25rem;
+    color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    list-style: none;
+    cursor: pointer;
+    transition: color 0.25s;
+  }
+
+  .lang__btn::-webkit-details-marker {
+    display: none;
+  }
+
+  .lang__btn:hover,
+  .lang[open] .lang__btn {
+    color: var(--ink);
+  }
+
+  .lang__current {
+    font-family: var(--f-body);
+    font-size: 0.8125rem;
+  }
+
+  .lang__globe {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+
+  .lang__chevron {
+    width: 0.75rem;
+    height: 0.75rem;
+    flex: none;
+    transition: rotate 0.25s var(--ease-soft);
+  }
+
+  .lang[open] .lang__chevron {
+    rotate: 180deg;
+  }
+
+  .lang__panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    inset-inline-end: 0;
+    z-index: 1;
+    min-width: 13rem;
+    max-height: calc(100dvh - var(--header-h) - 1rem);
+    overflow-y: auto;
+    padding: 0.35rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+  }
+
+  .lang__link {
+    display: flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.6rem;
+    border-inline-start: 2px solid transparent;
+    border-radius: 2px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.3;
+    text-align: start;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .lang__link:hover,
+  .lang__link:focus-visible {
+    color: var(--ink);
+    background: var(--panel-2);
+  }
+
+  .lang__link[aria-current="page"] {
+    border-inline-start-color: var(--accent);
+    color: var(--ink);
   }
 
   .github svg {
@@ -314,6 +490,34 @@ import Wordmark from "./Wordmark.astro";
     color: var(--ink);
   }
 
+  .menu__langs ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .menu__lang {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .menu__lang:hover,
+  .menu__lang:focus-visible {
+    color: var(--ink);
+  }
+
+  .menu__lang[aria-current="page"] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.3em;
+  }
+
   @media (max-width: 1080px) {
     .site-nav {
       display: none;
@@ -326,6 +530,11 @@ import Wordmark from "./Wordmark.astro";
 
   @media (max-width: 720px) {
     .github__label {
+      display: none;
+    }
+
+    /* Narrow headers have no room; the open menu lists the languages instead. */
+    .lang {
       display: none;
     }
 

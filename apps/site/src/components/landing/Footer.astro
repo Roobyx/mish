@@ -1,5 +1,6 @@
 ---
 import { site } from "../../data/site.js";
+import { localeFromUrl, localizedPath, useTranslations } from "../../i18n/index.js";
 import Wordmark from "./Wordmark.astro";
 
 interface Props {
@@ -8,40 +9,49 @@ interface Props {
 
 const { compact = false } = Astro.props;
 
+const locale = localeFromUrl(Astro.url);
+const t = useTranslations(locale);
+const g = t.footer.groups;
+const local = (path: string) => localizedPath(path, locale);
+
 const groups = [
   {
-    title: "Product",
+    id: "product",
+    title: g.product.title,
     links: [
-      { label: "Why", href: "/#why" },
-      { label: "Views", href: "/#views" },
-      { label: "Install", href: "/#install" },
+      { label: g.product.links.why, href: local("/#why") },
+      { label: g.product.links.views, href: local("/#views") },
+      { label: g.product.links.install, href: local("/#install") },
     ],
   },
   {
-    title: "Docs",
+    id: "docs",
+    title: g.docs.title,
     links: [
-      { label: "Overview", href: "/overview/" },
-      { label: "Getting started", href: "/getting-started/" },
-      { label: "Installation", href: "/installation/" },
-      { label: "Web UI", href: "/web-ui/" },
+      { label: g.docs.links.overview, href: local("/overview/") },
+      { label: g.docs.links.gettingStarted, href: local("/getting-started/") },
+      { label: g.docs.links.installation, href: local("/installation/") },
+      { label: g.docs.links.webUi, href: local("/web-ui/") },
     ],
   },
   {
-    title: "Reference",
+    id: "reference",
+    title: g.reference.title,
     links: [
-      { label: "CLI", href: "/cli/" },
-      { label: "API", href: "/api/" },
-      { label: "Architecture", href: "/architecture/" },
-      { label: "Security", href: "/security/" },
+      { label: g.reference.links.cli, href: local("/cli/") },
+      { label: g.reference.links.api, href: local("/api/") },
+      { label: g.reference.links.architecture, href: local("/architecture/") },
+      { label: g.reference.links.security, href: local("/security/") },
     ],
   },
   {
-    title: "Project",
+    id: "project",
+    title: g.project.title,
     links: [
-      { label: "GitHub", href: site.github },
-      { label: "Changelog", href: `${site.github}/blob/main/CHANGELOG.md` },
-      { label: "License", href: `${site.github}/blob/main/LICENSE` },
-      { label: "Issues", href: site.issues },
+      { label: g.project.links.github, href: site.github },
+      { label: g.project.links.changelog, href: `${site.github}/blob/main/CHANGELOG.md` },
+      { label: g.project.links.license, href: `${site.github}/blob/main/LICENSE` },
+      { label: g.project.links.issues, href: site.issues },
     ],
   },
 ];
@@ -51,13 +61,13 @@ const command = "docker compose up -d --build";
 
 <footer class:list={["footer", { "footer--compact": compact }]}>
   <div class="container">
-    {compact && <h2 class="sr-only">Site footer</h2>}
+    {compact && <h2 class="sr-only">{t.footer.srTitle}</h2>}
     {
       !compact && (
         <div class="footer__cta">
-          <h2 class="footer__title display">Point it at a disk.</h2>
+          <h2 class="footer__title display">{t.footer.title}</h2>
           <div class="footer__command">
-            <code>{command}</code>
+            <code dir="ltr">{command}</code>
             <button class="copy-btn" type="button" data-copy={command}>
               <svg class="copy-btn__copy" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                 <rect
@@ -85,7 +95,7 @@ const command = "docker compose up -d --build";
                   d="m3.5 8.5 3 3 6-7"
                 />
               </svg>
-              <span data-copy-text>Copy</span>
+              <span data-copy-text>{t.copy.button}</span>
             </button>
           </div>
         </div>
@@ -95,13 +105,13 @@ const command = "docker compose up -d --build";
     <div class="footer__grid">
       <div class="footer__brand">
         <Wordmark />
-        <p class="footer__tagline">A fast, headless disk index you can walk in a browser.</p>
+        <p class="footer__tagline">{t.footer.tagline}</p>
       </div>
 
       {
         groups.map((group) => (
-          <nav class="footer__group" aria-labelledby={`footer-${group.title}`}>
-            <h3 class="footer__group-title" id={`footer-${group.title}`}>
+          <nav class="footer__group" aria-labelledby={`footer-${group.id}`}>
+            <h3 class="footer__group-title" id={`footer-${group.id}`}>
               {group.title}
             </h3>
             <ul>
@@ -121,8 +131,8 @@ const command = "docker compose up -d --build";
     <div class="footer__bottom">
       <span>© 2026 mish</span>
       <span>{site.license}</span>
-      <span>v{site.version}</span>
-      <span class="footer__colophon">Set in Supreme and Azeret Mono. Built with Rust, Bun, Svelte and Astro.</span>
+      <span dir="ltr">v{site.version}</span>
+      <span class="footer__colophon">{t.footer.colophon}</span>
     </div>
   </div>
 </footer>
@@ -150,7 +160,7 @@ const command = "docker compose up -d --build";
     font-size: clamp(2.8rem, 1.2rem + 5.2vw, 6.2rem);
     line-height: 0.92;
     letter-spacing: -0.055em;
-    margin-left: -0.045em;
+    margin-inline-start: -0.045em;
   }
 
   .footer__command {
@@ -244,7 +254,7 @@ const command = "docker compose up -d --build";
   }
 
   .footer__colophon {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   @media (max-width: 1000px) {
@@ -278,7 +288,7 @@ const command = "docker compose up -d --build";
     }
 
     .footer__colophon {
-      margin-left: 0;
+      margin-inline-start: 0;
     }
   }
 </style>

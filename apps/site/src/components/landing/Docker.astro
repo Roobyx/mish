@@ -1,29 +1,27 @@
 ---
 import { containers } from "../../data/site.js";
+import { format, localeFromUrl, localizedPath, useTranslations } from "../../i18n/index.js";
+
+const locale = localeFromUrl(Astro.url);
+const t = useTranslations(locale);
 ---
 
 <section class="docker section" id="docker">
   <div class="container docker__grid">
     <div class="docker__copy">
-      <h2 class="docker__title h2" data-split="lines">The biggest folders are inside containers.</h2>
-      <p class="docker__body body">
-        mish reads container, image and volume sizes from the Docker Engine API and maps mounts
-        onto the snapshot. A volume stops being a mystery number in the treemap.
-      </p>
-      <p class="docker__body body">
-        The socket is GET-only, through a proxy. The app never gets write access to Docker, and the
-        Docker views report unavailable when there is no socket. Everything else keeps working.
-      </p>
+      <h2 class="docker__title h2" data-split="lines">{t.docker.title}</h2>
+      <p class="docker__body body">{t.docker.body1}</p>
+      <p class="docker__body body">{t.docker.body2}</p>
       <div class="docker__links">
-        <span class="tag tag--accent">GET-only</span>
-        <a class="link" href="/docker/">Docker integration</a>
+        <span class="tag tag--accent">{t.docker.tag}</span>
+        <a class="link" href={localizedPath("/docker/", locale)}>{t.docker.link}</a>
       </div>
     </div>
 
-    <div class="docker__card" aria-label="Sample container view">
+    <div class="docker__card" aria-label={t.docker.cardLabel}>
       <div class="docker__card-head">
-        <span class="mono">Containers</span>
-        <span class="tag">Sample</span>
+        <span class="mono">{t.docker.cardTitle}</span>
+        <span class="tag">{t.docker.cardTag}</span>
       </div>
       <div class="docker__rows">
         {
@@ -39,10 +37,12 @@ import { containers } from "../../data/site.js";
                   <span style={`width:${container.pct}%`} />
                 </span>
               </div>
-              <div class="docker__mounts mono">{container.mounts}</div>
+              <div class="docker__mounts mono" dir={container.mounts ? "ltr" : undefined}>
+                {container.mounts ?? t.docker.noMounts}
+              </div>
               <div class="docker__meters mono">
-                <span>CPU {container.cpu}</span>
-                <span>MEM {container.mem}</span>
+                <span>{format(t.metrics.cpu, { value: container.cpu })}</span>
+                <span>{format(t.metrics.mem, { value: container.mem })}</span>
               </div>
             </div>
           ))

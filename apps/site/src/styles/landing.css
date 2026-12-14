@@ -184,7 +184,7 @@ ol {
 .skip-link {
   position: fixed;
   top: var(--gutter);
-  left: var(--gutter);
+  inset-inline-start: var(--gutter);
   z-index: var(--z-skip);
   padding: 0.75em 1em;
   background: var(--ink);
@@ -289,7 +289,7 @@ ol {
 @media (hover: hover) {
   .btn:hover svg,
   .btn:focus-visible svg {
-    translate: 3px 0;
+    translate: calc(3px * var(--dir)) 0;
   }
 }
 
@@ -321,7 +321,7 @@ ol {
   z-index: -1;
   background: var(--accent);
   transform: scaleX(0);
-  transform-origin: left;
+  transform-origin: var(--start);
   transition: transform 0.3s var(--ease-soft);
 }
 
@@ -380,8 +380,8 @@ ol {
   background-image: linear-gradient(currentColor 0 0), linear-gradient(var(--link) 0 0);
   background-repeat: no-repeat;
   background-position:
-    left bottom,
-    left bottom;
+    var(--start) bottom,
+    var(--start) bottom;
   background-size:
     100% 1px,
     0% 2px;
@@ -429,6 +429,26 @@ ol {
   translate: 0 0;
 }
 
+[dir="rtl"] .link::after {
+  content: "↖";
+  translate: 3px 3px;
+}
+
+@media (hover: hover) {
+  [dir="rtl"] .link:hover::after {
+    translate: 0 0;
+  }
+}
+
+[dir="rtl"] .link:focus-visible::after {
+  translate: 0 0;
+}
+
+/* Arrow icons point along the reading direction. */
+[dir="rtl"] .btn svg {
+  transform: scaleX(-1);
+}
+
 .motion [data-split],
 .motion [data-reveal] {
   visibility: hidden;
@@ -473,11 +493,11 @@ html.menu-open body {
 
 .curtain__block {
   background: var(--ground);
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 
 .curtain__block:first-child {
-  border-left: 0;
+  border-inline-start: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

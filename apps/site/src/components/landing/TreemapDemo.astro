@@ -1,7 +1,10 @@
 ---
 import { KIND_META, SAMPLE_ROOT } from "../../data/sample.js";
+import { useTranslations } from "../../i18n/index.js";
 import { formatBytes, formatCount } from "../../lib/format.js";
 import { squarify } from "../../lib/treemap.js";
+
+const t = useTranslations(Astro.url);
 
 const children = SAMPLE_ROOT.children ?? [];
 const tiles = squarify(
@@ -20,25 +23,26 @@ const labelFor = (w: number, h: number) => {
 ---
 
 <figure class="hero__figure">
-  <div class="map" data-map>
+  <!-- The demo mirrors the product UI and is never mirrored for RTL pages. -->
+  <div class="map" dir="ltr" data-map>
     <div class="map__bar">
-      <nav class="map__crumbs" aria-label="Snapshot path" data-map-crumbs>
-        <span class="map__crumb" aria-current="location">snapshot</span>
+      <nav class="map__crumbs" aria-label={t.map.crumbsLabel} data-map-crumbs>
+        <span class="map__crumb" aria-current="location">{t.map.root}</span>
       </nav>
-      <span class="tag">Sample snapshot</span>
+      <span class="tag">{t.map.sampleTag}</span>
     </div>
 
     <div class="map__readout">
       <div class="map__cell">
-        <span class="map__label">Path</span>
+        <span class="map__label">{t.map.path}</span>
         <span class="map__value" data-map-path>/</span>
       </div>
       <div class="map__cell">
-        <span class="map__label">Allocated</span>
+        <span class="map__label">{t.map.allocated}</span>
         <span class="map__value" data-map-size>{formatBytes(SAMPLE_ROOT.size)}</span>
       </div>
       <div class="map__cell">
-        <span class="map__label">Items</span>
+        <span class="map__label">{t.map.items}</span>
         <span class="map__value" data-map-items>{formatCount(SAMPLE_ROOT.items)}</span>
       </div>
     </div>
@@ -47,7 +51,7 @@ const labelFor = (w: number, h: number) => {
       class="map__canvas"
       data-map-canvas
       role="group"
-      aria-label="Treemap of the sample snapshot"
+      aria-label={t.map.canvasLabel}
       tabindex="-1"
     >
       <span class="map__scan" aria-hidden="true"></span>
@@ -71,26 +75,24 @@ const labelFor = (w: number, h: number) => {
       }
     </div>
 
-    <ul class="map__legend" data-map-legend aria-label="Colour key">
+    <ul class="map__legend" data-map-legend aria-label={t.map.legendLabel}>
       {
         kinds.map((kind) => (
           <li>
             <span class="map__dot" style={`--c:${KIND_META[kind].color}`} />
-            {KIND_META[kind].label}
+            {t.map.kinds[kind]}
           </li>
         ))
       }
     </ul>
 
     <div class="map__foot">
-      <span>Open a block to drill in.</span>
-      <button class="map__back" type="button" data-map-back hidden>Up one level</button>
+      <span>{t.map.hint}</span>
+      <button class="map__back" type="button" data-map-back hidden>{t.map.back}</button>
     </div>
   </div>
 
-  <figcaption class="hero__caption">
-    A working map of a sample snapshot. The client uses the same rule: area is allocated bytes.
-  </figcaption>
+  <figcaption class="hero__caption">{t.map.caption}</figcaption>
   <p class="sr-only" data-map-status aria-live="polite"></p>
 </figure>
 

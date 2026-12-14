@@ -22,6 +22,7 @@ reports the wrong number is worse than one that is missing a view.
 - **Improve the docs.** `apps/site/src/content/docs/` holds the documentation source; the README
   covers the overview.
 - **Add tests.** Coverage for a known failure is valuable even without a fix.
+- **Improve a translation.** See [Translations](#translations) below.
 - **Suggest a feature.** Describe the problem and the use case, not only the proposed UI.
 
 Security issues do not belong in the public tracker. Follow [`SECURITY.md`](SECURITY.md) instead.
@@ -56,6 +57,43 @@ constraints are not negotiable:
 - scanned files are never written to;
 - Docker access stays read-only through a GET-only proxy;
 - every CLI command and API surface keeps speaking JSON.
+
+## Translations
+
+The web UI, the landing page and the docs are available in English (US and UK), German, Spanish,
+French, Brazilian Portuguese, Indonesian, Japanese, Simplified Chinese, Hindi, Bengali, Arabic and
+Urdu. Help with translations is very welcome: a native speaker fixing an awkward phrase, a wrong
+technical term or a missing plural makes the app better for everyone who reads that language.
+Corrections are as useful as new text, so a pull request that changes a single string is fine.
+
+Where the text lives:
+
+- Web UI: `apps/web/src/lib/i18n/messages/<locale>/`. English in `messages/en/` is the source of
+  truth; every other locale is type-checked against it, so `bun run check` fails when a key is
+  missing or misspelled. `en-GB` only lists the strings that differ from US English.
+- Landing page: `apps/site/src/i18n/ui/<code>.ts`. The site uses lowercase URL codes (`de`,
+  `pt-br`, `zh-cn`, `en-gb`).
+- Docs: `apps/site/src/content/docs/<code>/`, mirroring the English pages in
+  `apps/site/src/content/docs/`. A page without a translation falls back to English. Sidebar
+  group labels live in `apps/site/src/i18n/sidebar.ts`; Starlight's own UI strings for languages
+  it does not ship (Bengali, Urdu) live in `apps/site/src/content/i18n/<lang>.json`.
+
+Guidelines:
+
+- Keep placeholders such as `{count}` or `{root}` intact; move them wherever the grammar needs.
+- Plural messages list CLDR forms (`zero`, `one`, `two`, `few`, `many`, `other`). Fill in the forms
+  your language uses; `other` is always required.
+- Leave product names, commands, flags, environment variables, paths and code blocks untranslated.
+- Prefer the terms people see in their own OS file manager and disk tools over literal
+  translations.
+
+Keep translations in step with English. A change that adds or edits English UI text or docs should
+update every locale in the same pull request. If you cannot write a language yourself, say so in
+the description so it can be filled in before release.
+
+To add a new language, add it to `apps/web/src/lib/i18n/locales.ts` and create its message folder;
+for the site, add it to `apps/site/src/i18n/locales.ts`, create `ui/<code>.ts`, register it in
+`dictionaries` in `apps/site/src/i18n/index.ts`, and add its sidebar labels.
 
 ## Development setup
 

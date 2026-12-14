@@ -27,16 +27,17 @@ type Input = {
   children?: Input[];
 };
 
-export const KIND_META: Record<SampleKind, { label: string; color: string }> = {
-  containers: { label: "Containers", color: "#3ddc97" },
-  volumes: { label: "Volumes", color: "#ffb454" },
-  images: { label: "Images", color: "#b98cff" },
-  cache: { label: "Cache", color: "#f78fb3" },
-  logs: { label: "Logs", color: "#ff6b6b" },
-  system: { label: "System", color: "#4f8cff" },
-  home: { label: "Home", color: "#5ad1e6" },
-  data: { label: "Data", color: "#9ccc65" },
-  other: { label: "Other", color: "#8d99ae" },
+// Colours per kind. Legend labels are translated: see `map.kinds` in `src/i18n/ui/en.ts`.
+export const KIND_META: Record<SampleKind, { color: string }> = {
+  containers: { color: "#3ddc97" },
+  volumes: { color: "#ffb454" },
+  images: { color: "#b98cff" },
+  cache: { color: "#f78fb3" },
+  logs: { color: "#ff6b6b" },
+  system: { color: "#4f8cff" },
+  home: { color: "#5ad1e6" },
+  data: { color: "#9ccc65" },
+  other: { color: "#8d99ae" },
 };
 
 const leaf = (name: string, kind: SampleKind, gb: number, items: number): Input => ({

@@ -1,0 +1,83 @@
+/*
+ * Script-specific type for translated pages, shared by the landing page and the docs.
+ *
+ * Supreme and Azeret Mono only cover Latin. No webfonts ship for other scripts: each stack keeps
+ * the Latin face first (brand names, commands and numbers keep the house style) and then names
+ * system fonts for the script, so the browser falls through per glyph.
+ */
+
+:root:lang(ja) {
+  --f-script:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo,
+    "Noto Sans JP", "Noto Sans CJK JP", "Source Han Sans JP";
+}
+
+:root:lang(zh) {
+  --f-script:
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC",
+    "Noto Sans CJK SC", "Source Han Sans SC";
+}
+
+:root:lang(hi) {
+  --f-script:
+    "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Noto Sans Devanagari", Mangal;
+}
+
+:root:lang(bn) {
+  --f-script: "Kohinoor Bangla", "Bangla Sangam MN", "Nirmala UI", "Noto Sans Bengali", Vrinda;
+}
+
+:root:lang(ar) {
+  --f-script: "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma;
+}
+
+/* Urdu reads in Nastaliq; Naskh faces are the fallback when no Nastaliq font is installed. */
+:root:lang(ur) {
+  --f-script:
+    "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Noto Naskh Arabic",
+    "Geeza Pro", "Segoe UI", Tahoma;
+}
+
+:root:is(:lang(ja), :lang(zh), :lang(hi), :lang(bn), :lang(ar), :lang(ur)) {
+  --f-display: "Supreme", var(--f-script), ui-sans-serif, system-ui, sans-serif;
+  --f-body: "Supreme", var(--f-script), ui-sans-serif, system-ui, sans-serif;
+  --f-mono:
+    "Azeret Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, var(--f-script), monospace;
+  --sl-font: "Supreme", var(--f-script), ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono:
+    "Azeret Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, var(--f-script), monospace;
+}
+
+/*
+ * Negative tracking and tight leading are tuned for Supreme's Latin. They crush CJK, break
+ * Arabic joining and clip Indic vowel signs and Nastaliq's diagonal stacks, so reset them.
+ */
+:root:is(:lang(ja), :lang(zh), :lang(hi), :lang(bn), :lang(ar), :lang(ur)) * {
+  letter-spacing: normal;
+}
+
+:root:is(:lang(ja), :lang(zh)) :is(h1, h2, h3, h4, .display) {
+  line-height: 1.2;
+}
+
+:root:is(:lang(hi), :lang(bn), :lang(ar)) :is(h1, h2, h3, h4, .display) {
+  line-height: 1.35;
+}
+
+:root:lang(ur) :is(h1, h2, h3, h4, .display) {
+  line-height: 1.7;
+}
+
+:root:lang(ur) body {
+  line-height: 2;
+}
+
+/* Code, commands and paths always read left to right, also inside RTL text. */
+[dir="rtl"] :is(code, kbd, samp, pre) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir="rtl"] pre {
+  text-align: left;
+}

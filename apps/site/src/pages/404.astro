@@ -1,10 +1,14 @@
 ---
+import { useTranslations } from "../i18n/index.js";
 import Landing from "../layouts/Landing.astro";
+
+// Static hosts serve this single file for every missing path, so it is English only.
+const t = useTranslations("en");
 ---
 
 <Landing
-  title="Page not found"
-  description="This path is not in the mish index. Return to the map or open the documentation."
+  title={t.notFound.title}
+  description={t.notFound.description}
   noindex
   compactFooter
 >
@@ -12,15 +16,12 @@ import Landing from "../layouts/Landing.astro";
     <div class="container notfound__grid">
       <div class="notfound__copy">
         <p class="notfound__code mono">404</p>
-        <h1 class="notfound__title display">This path is not in the index.</h1>
-        <p class="notfound__lede">
-          The page you asked for is not in this snapshot. The map is still here, and the docs have
-          every view, command and endpoint.
-        </p>
+        <h1 class="notfound__title display">{t.notFound.heading}</h1>
+        <p class="notfound__lede">{t.notFound.lede}</p>
         <div class="notfound__actions">
           <a class="btn btn--primary btn--lg" href="/" data-fill>
             <span class="btn__fill" aria-hidden="true"></span>
-            <span>Back to the map</span>
+            <span>{t.notFound.back}</span>
             <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
               <path
                 fill="none"
@@ -32,7 +33,7 @@ import Landing from "../layouts/Landing.astro";
           </a>
           <a class="btn btn--ghost btn--lg" href="/overview/" data-fill>
             <span class="btn__fill" aria-hidden="true"></span>
-            <span>Open the docs</span>
+            <span>{t.notFound.docs}</span>
           </a>
         </div>
       </div>
@@ -77,7 +78,7 @@ import Landing from "../layouts/Landing.astro";
     font-size: clamp(2.8rem, 1.4rem + 4.6vw, 5.4rem);
     letter-spacing: -0.05em;
     line-height: 0.94;
-    margin-left: -0.04em;
+    margin-inline-start: -0.04em;
   }
 
   .notfound__lede {

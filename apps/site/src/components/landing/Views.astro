@@ -1,9 +1,13 @@
 ---
 import { KIND_META, SAMPLE_ROOT } from "../../data/sample.js";
 import { containers, views } from "../../data/site.js";
+import { format, localeFromUrl, localizedPath, useTranslations } from "../../i18n/index.js";
 import { formatBytes, formatCount } from "../../lib/format.js";
 import { bubblePacking, icicleRects, sunburstArcs } from "../../lib/previews.js";
 import { squarify } from "../../lib/treemap.js";
+
+const locale = localeFromUrl(Astro.url);
+const t = useTranslations(locale);
 
 const W = 640;
 const H = 400;
@@ -31,15 +35,12 @@ const treemapLabel = (w: number, h: number) => {
 <section class="views section" id="views">
   <div class="container">
     <header class="views__head">
-      <h2 class="views__title h2" data-split="lines">The same snapshot, read six ways.</h2>
-      <p class="views__lede lede">
-        Every view is coupled to the same selection. Change the scope in one and the others follow.
-        No view reloads the tree.
-      </p>
+      <h2 class="views__title h2" data-split="lines">{t.views.title}</h2>
+      <p class="views__lede lede">{t.views.lede}</p>
     </header>
 
     <div class="views__layout">
-      <div class="views__tabs" role="tablist" aria-label="Views" aria-orientation="vertical">
+      <div class="views__tabs" role="tablist" aria-label={t.views.tabsLabel} aria-orientation="vertical">
         {
           views.map((view, index) => (
             <button
@@ -52,7 +53,7 @@ const treemapLabel = (w: number, h: number) => {
               tabindex={index === 0 ? 0 : -1}
               data-view-tab={view.id}
             >
-              <span>{view.name}</span>
+              <span>{t.views.items[view.id].name}</span>
               <span class="views__tab-line" aria-hidden="true" />
             </button>
           ))
@@ -70,7 +71,7 @@ const treemapLabel = (w: number, h: number) => {
               hidden={index !== 0}
               data-view-panel={view.id}
             >
-              <div class="views__frame">
+              <div class="views__frame" dir="ltr">
                 <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
                   <rect width={W} height={H} fill="#0b0e14" />
 
@@ -141,7 +142,7 @@ const treemapLabel = (w: number, h: number) => {
                         font-family="Azeret Mono, monospace"
                         font-size="9"
                       >
-                        {formatCount(SAMPLE_ROOT.items)} items
+                        {format(t.views.itemCount, { count: formatCount(SAMPLE_ROOT.items) })}
                       </text>
                     </g>
                   )}
@@ -239,7 +240,7 @@ const treemapLabel = (w: number, h: number) => {
                         font-family="Azeret Mono, monospace"
                         font-size="9"
                       >
-                        TOP 6 BY ALLOCATED
+                        {t.views.barsHeading}
                       </text>
                       <text
                         x={W - PAD}
@@ -249,7 +250,7 @@ const treemapLabel = (w: number, h: number) => {
                         font-family="Azeret Mono, monospace"
                         font-size="9"
                       >
-                        SAMPLE
+                        {t.views.sample}
                       </text>
                       {bars.map((node, index) => {
                         const y = 48 + index * 54;
@@ -305,7 +306,7 @@ const treemapLabel = (w: number, h: number) => {
                         font-family="Azeret Mono, monospace"
                         font-size="9"
                       >
-                        CONTAINERS
+                        {t.views.containersHeading}
                       </text>
                       <text
                         x={W - PAD}
@@ -315,7 +316,7 @@ const treemapLabel = (w: number, h: number) => {
                         font-family="Azeret Mono, monospace"
                         font-size="9"
                       >
-                        SAMPLE
+                        {t.views.sample}
                       </text>
                       {containers.map((container, index) => {
                         const y = 48 + index * 82;
@@ -361,7 +362,7 @@ const treemapLabel = (w: number, h: number) => {
                               font-family="Azeret Mono, monospace"
                               font-size="8"
                             >
-                              {container.mounts}
+                              {container.mounts ?? t.docker.noMounts}
                             </text>
                             <line
                               x1="404"
@@ -389,7 +390,7 @@ const treemapLabel = (w: number, h: number) => {
                               font-family="Azeret Mono, monospace"
                               font-size="9"
                             >
-                              CPU {container.cpu}
+                              {format(t.metrics.cpu, { value: container.cpu })}
                             </text>
                             <text
                               x={W - PAD}
@@ -399,7 +400,7 @@ const treemapLabel = (w: number, h: number) => {
                               font-family="Azeret Mono, monospace"
                               font-size="9"
                             >
-                              MEM {container.mem}
+                              {format(t.metrics.mem, { value: container.mem })}
                             </text>
                           </g>
                         );
@@ -412,12 +413,12 @@ const treemapLabel = (w: number, h: number) => {
               <div class="views__foot">
                 <div>
                   <p class="views__meta mono">
-                    Sample snapshot, {formatBytes(SAMPLE_ROOT.size)}
+                    {format(t.views.sampleMeta, { size: formatBytes(SAMPLE_ROOT.size) })}
                   </p>
-                  <p class="views__blurb">{view.blurb}</p>
+                  <p class="views__blurb">{t.views.items[view.id].blurb}</p>
                 </div>
-                <a class="link views__more" href="/web-ui/">
-                  Web UI guide
+                <a class="link views__more" href={localizedPath("/web-ui/", locale)}>
+                  {t.views.guide}
                 </a>
               </div>
             </div>
@@ -426,10 +427,7 @@ const treemapLabel = (w: number, h: number) => {
       </div>
     </div>
 
-    <p class="views__also">
-      Also in the client: histogram, extension, age and owner breakdowns, duplicate candidates, and
-      snapshot diff.
-    </p>
+    <p class="views__also">{t.views.also}</p>
   </div>
 </section>
 
@@ -480,7 +478,7 @@ const treemapLabel = (w: number, h: number) => {
     font-weight: 500;
     letter-spacing: -0.03em;
     line-height: 1;
-    text-align: left;
+    text-align: start;
     translate: 0 0;
     transition:
       color 0.25s,
@@ -493,14 +491,14 @@ const treemapLabel = (w: number, h: number) => {
     height: 2px;
     background: var(--accent);
     transform: scaleX(0);
-    transform-origin: left;
+    transform-origin: var(--start);
     transition: transform 0.35s var(--ease-soft);
   }
 
   @media (hover: hover) {
     .views__tab:hover {
       color: var(--ink);
-      translate: 3px 0;
+      translate: calc(3px * var(--dir)) 0;
     }
 
     .views__tab:hover .views__tab-line {
@@ -524,7 +522,7 @@ const treemapLabel = (w: number, h: number) => {
 
   .views__tab:focus-visible {
     color: var(--ink);
-    translate: 3px 0;
+    translate: calc(3px * var(--dir)) 0;
   }
 
   .views__tab:focus-visible .views__tab-line {
@@ -614,7 +612,7 @@ const treemapLabel = (w: number, h: number) => {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       margin-bottom: 1.25rem;
       border-top: 0;
-      border-left: 1px solid var(--line);
+      border-inline-start: 1px solid var(--line);
     }
 
     .views__tab {

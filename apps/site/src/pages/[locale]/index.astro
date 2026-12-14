@@ -1,0 +1,10 @@
+---
+import type { GetStaticPaths } from "astro";
+import Home from "../../components/landing/Home.astro";
+import { prefixedLocales } from "../../i18n/index.js";
+
+export const getStaticPaths = (() =>
+  prefixedLocales.map((locale) => ({ params: { locale: locale.code } }))) satisfies GetStaticPaths;
+---
+
+<Home />

@@ -1,4 +1,9 @@
 ---
+import { localeFromUrl, localizedPath, useTranslations } from "../../i18n/index.js";
+
+const locale = localeFromUrl(Astro.url);
+const t = useTranslations(locale);
+
 const layout = [
   { x: 2, y: 2, w: 9, h: 20, color: "#4f8cff" },
   { x: 13, y: 2, w: 9, h: 11, color: "#3ddc97" },
@@ -14,7 +19,7 @@ const alt = [
 ];
 ---
 
-<a class="brand" href="/" aria-label="mish, home">
+<a class="brand" href={localizedPath("/", locale)} aria-label={t.header.homeLabel}>
   <svg
     class="brand__glyph"
     viewBox="0 0 24 24"

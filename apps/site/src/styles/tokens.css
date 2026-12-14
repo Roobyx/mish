@@ -47,6 +47,17 @@
   --z-header: 70;
   --z-menu: 60;
   --z-skip: 80;
+
+  /* Writing direction helpers for transforms, which have no logical keywords. */
+  --start: left;
+  --end: right;
+  --dir: 1;
+}
+
+[dir="rtl"] {
+  --start: right;
+  --end: left;
+  --dir: -1;
 }
 
 @media (max-width: 720px) {

@@ -1,22 +1,26 @@
 ---
 import { trust } from "../../data/site.js";
+import { localeFromUrl, localizedPath, useTranslations } from "../../i18n/index.js";
+
+const locale = localeFromUrl(Astro.url);
+const t = useTranslations(locale);
 ---
 
 <section class="trust section--tight" aria-labelledby="trust-title">
   <div class="container">
-    <h2 class="trust__title" id="trust-title">What it will not do.</h2>
+    <h2 class="trust__title" id="trust-title">{t.trust.title}</h2>
     <ul class="trust__list">
       {
         trust.map((item) => (
           <li class="trust__item">
-            <h3 class="trust__item-title">{item.title}</h3>
-            <p class="trust__item-copy">{item.copy}</p>
+            <h3 class="trust__item-title">{t.trust.items[item].title}</h3>
+            <p class="trust__item-copy">{t.trust.items[item].copy}</p>
           </li>
         ))
       }
     </ul>
-    <p class="trust__note">No authentication in v1. Bind localhost or put it behind TLS.</p>
-    <a class="link trust__link" href="/security/">Security details</a>
+    <p class="trust__note">{t.trust.note}</p>
+    <a class="link trust__link" href={localizedPath("/security/", locale)}>{t.trust.link}</a>
   </div>
 </section>
 

@@ -1,15 +1,18 @@
 ---
 // Starlight renders only the frontmatter `head` entries in this component, so
 // this override keeps that behaviour and appends the docs breadcrumb trail.
+import { localeFromUrl, localizedPath } from "../i18n/locales.js";
 import Umami from "./Umami.astro";
 
 const { head, entry } = Astro.locals.starlightRoute;
 const base = Astro.site ?? new URL("http://localhost:3300");
+// Localized docs (`/de/overview/`) belong under that locale's landing page (`/de/`).
+const home = localizedPath("/", localeFromUrl(Astro.url));
 const breadcrumbs = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "mish", item: new URL("/", base).href },
+    { "@type": "ListItem", position: 1, name: "mish", item: new URL(home, base).href },
     {
       "@type": "ListItem",
       position: 2,

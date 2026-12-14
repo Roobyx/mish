@@ -1,15 +1,17 @@
 ---
 import { faq } from "../../data/site.js";
+import { localeFromUrl, localizedPath, useTranslations } from "../../i18n/index.js";
+
+const locale = localeFromUrl(Astro.url);
+const t = useTranslations(locale);
 ---
 
 <section class="faq section" id="faq">
   <div class="container faq__grid">
     <div class="faq__head">
-      <h2 class="faq__title h2" data-split="lines">Questions operators ask.</h2>
-      <p class="faq__lede lede">
-        Short answers here. The docs carry the long ones, including permissions and failure modes.
-      </p>
-      <a class="link faq__more" href="/troubleshooting/">Troubleshooting</a>
+      <h2 class="faq__title h2" data-split="lines">{t.faq.title}</h2>
+      <p class="faq__lede lede">{t.faq.lede}</p>
+      <a class="link faq__more" href={localizedPath("/troubleshooting/", locale)}>{t.faq.more}</a>
     </div>
 
     <div class="faq__list">
@@ -17,10 +19,10 @@ import { faq } from "../../data/site.js";
         faq.map((item) => (
           <details class="faq__item">
             <summary>
-              <span>{item.q}</span>
+              <span>{t.faq.items[item].q}</span>
               <span class="faq__mark" aria-hidden="true" />
             </summary>
-            <p class="faq__answer">{item.a}</p>
+            <p class="faq__answer">{t.faq.items[item].a}</p>
           </details>
         ))
       }
@@ -134,7 +136,7 @@ import { faq } from "../../data/site.js";
 
   .faq__answer {
     max-width: 62ch;
-    padding-right: 2rem;
+    padding-inline-end: 2rem;
     padding-bottom: 1.25rem;
     color: var(--muted);
     font-size: 0.9375rem;

@@ -3,8 +3,19 @@ import Footer from "../components/landing/Footer.astro";
 import Header from "../components/landing/Header.astro";
 import Umami from "../components/Umami.astro";
 import { site } from "../data/site.js";
+import {
+  getLocale,
+  localeFromUrl,
+  locales,
+  localizedPath,
+  ROOT_LOCALE,
+  runtimeStrings,
+  stripLocale,
+  useTranslations,
+} from "../i18n/index.js";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
+import "../styles/i18n.css";
 import "../styles/landing.css";
 
 interface Props {
@@ -16,9 +27,12 @@ interface Props {
   structuredData?: boolean;
 }
 
+const locale = getLocale(localeFromUrl(Astro.url));
+const t = useTranslations(locale.code);
+
 const {
   title,
-  description = site.description,
+  description = t.meta.description,
   image = "/og.png",
   noindex = false,
   compactFooter = false,
@@ -26,8 +40,18 @@ const {
 } = Astro.props;
 
 const base = Astro.site ?? new URL("http://localhost:3300");
-const fullTitle = title ? `${title} | ${site.name}` : site.title;
+const fullTitle = title ? `${title} | ${site.name}` : t.meta.title;
 const canonical = new URL(Astro.url.pathname, base).href;
+
+// Every locale renders the same pages, so alternates are the current path in each locale.
+const pagePath = stripLocale(Astro.url.pathname);
+const alternates = locales.map((item) => ({
+  hreflang: item.lang,
+  href: new URL(localizedPath(pagePath, item.code), base).href,
+}));
+const xDefault = new URL(localizedPath(pagePath, ROOT_LOCALE), base).href;
+const ogAlternates = locales.filter((item) => item.code !== locale.code);
+const runtime = JSON.stringify(runtimeStrings(t)).replace(/</g, "\\u003c");
 const ogImage = new URL(image, base).href;
 
 const jsonLd = {
@@ -38,6 +62,7 @@ const jsonLd = {
   operatingSystem: "Linux, macOS, Windows",
   softwareVersion: site.version,
   description,
+  inLanguage: locale.lang,
   url: canonical,
   codeRepository: site.github,
   license: `${site.github}/blob/main/LICENSE`,
@@ -50,7 +75,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale.lang} dir={locale.dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -58,6 +83,13 @@ const jsonLd = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
+    {
+      !noindex &&
+        alternates.map((alternate) => (
+          <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+        ))
+    }
+    {!noindex && <link rel="alternate" hreflang="x-default" href={xDefault} />}
     <meta name="theme-color" content="#0b0e14" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -80,6 +112,11 @@ const jsonLd = {
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale.ogLocale} />
+    {
+      !noindex &&
+        ogAlternates.map((item) => <meta property="og:locale:alternate" content={item.ogLocale} />)
+    }
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -102,13 +139,14 @@ const jsonLd = {
     <Umami />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{t.skipLink}</a>
     <Header />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer compact={compactFooter} />
     <p class="sr-only" data-copy-status aria-live="polite"></p>
+    <script type="application/json" id="landing-strings" set:html={runtime} />
     <div class="curtain" data-curtain aria-hidden="true">
       <span class="curtain__block"></span>
       <span class="curtain__block"></span>

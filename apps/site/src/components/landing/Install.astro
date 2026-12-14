@@ -1,5 +1,21 @@
 ---
 import { install, site } from "../../data/site.js";
+import {
+  formatHtml,
+  inlineCode,
+  localeFromUrl,
+  localizedPath,
+  useTranslations,
+} from "../../i18n/index.js";
+
+const locale = localeFromUrl(Astro.url);
+const t = useTranslations(locale);
+const noteHtml = formatHtml(t.install.note, {
+  url: inlineCode("localhost:9543"),
+  var: inlineCode("/var"),
+  home: inlineCode("/home"),
+  root: inlineCode("/"),
+});
 
 const commandText = install.commands.join("\n");
 const escapeHtml = (value: string) =>
@@ -15,33 +31,27 @@ const codeHtml = install.commands
 <section class="install section section--paper" id="install">
   <div class="container install__grid">
     <div class="install__copy">
-      <h2 class="install__title h2" data-split="lines">Three commands. Then open the map.</h2>
-      <p class="install__lede lede">
-        The compose file builds the Rust core, the API and the web client, mounts the host
-        read-only, and starts a GET-only Docker proxy.
-      </p>
+      <h2 class="install__title h2" data-split="lines">{t.install.title}</h2>
+      <p class="install__lede lede">{t.install.lede}</p>
 
       <dl class="install__req">
         {
           install.requirements.map((item) => (
             <div class="install__req-row">
-              <dt class="mono">{item.label}</dt>
-              <dd>{item.value}</dd>
+              <dt class="mono">{t.install.requirements[item].label}</dt>
+              <dd>{t.install.requirements[item].value}</dd>
             </div>
           ))
         }
       </dl>
 
-      <p class="install__note">
-        Open <code>localhost:9543</code> and press Scan. Start with <code>/var</code> or
-        <code>/home</code>; a full <code>/</code> scan takes as long as the disk does.
-      </p>
+      <p class="install__note" set:html={noteHtml} />
     </div>
 
     <div class="install__action">
       <div class="terminal">
         <div class="terminal__bar">
-          <span class="mono">Terminal</span>
+          <span class="mono">{t.install.terminal}</span>
           <button class="copy-btn" type="button" data-copy={commandText}>
             <svg class="copy-btn__copy" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
               <rect
@@ -67,24 +77,28 @@ const codeHtml = install.commands
                 stroke-width="1.5"
                 d="m3.5 8.5 3 3 6-7"></path>
             </svg>
-            <span data-copy-text>Copy</span>
+            <span data-copy-text>{t.copy.button}</span>
           </button>
         </div>
-        <pre class="terminal__code" tabindex="0" aria-label="Install commands"><code set:html={codeHtml}></code></pre>
+        <pre class="terminal__code" dir="ltr" tabindex="0" aria-label={t.install.commandsLabel}><code set:html={codeHtml}></code></pre>
       </div>
 
       <ul class="install__links">
         <li>
-          <a class="link" href={site.zip}>Download .zip</a>
+          <a class="link" href={site.zip}>{t.install.links.zip}</a>
         </li>
         <li>
-          <a class="link" href="/installation/#portainer">Portainer stack</a>
+          <a class="link" href={localizedPath("/installation/#portainer", locale)}>
+            {t.install.links.portainer}
+          </a>
         </li>
         <li>
-          <a class="link" href="/installation/#from-source">From source</a>
+          <a class="link" href={localizedPath("/installation/#from-source", locale)}>
+            {t.install.links.source}
+          </a>
         </li>
         <li>
-          <a class="link" href="/cli/">CLI reference</a>
+          <a class="link" href={localizedPath("/cli/", locale)}>{t.install.links.cli}</a>
         </li>
       </ul>
     </div>
@@ -150,7 +164,7 @@ const codeHtml = install.commands
     line-height: 1.55;
   }
 
-  .install__note code {
+  .install__note :global(code) {
     padding: 0.1em 0.3em;
     border: 1px solid var(--line);
     border-radius: 2px;
@@ -197,11 +211,11 @@ const codeHtml = install.commands
     outline-offset: -3px;
   }
 
-  .terminal__line {
+  .terminal__code :global(.terminal__line) {
     display: block;
   }
 
-  .terminal__prompt {
+  .terminal__code :global(.terminal__prompt) {
     margin-right: 0.5rem;
     color: var(--accent);
   }

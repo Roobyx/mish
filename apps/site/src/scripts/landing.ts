@@ -4,6 +4,7 @@ import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 
 import { findByPath, KIND_META, SAMPLE_ROOT, type SampleNode } from "../data/sample.js";
+import type { RuntimeStrings } from "../i18n/index.js";
 import { formatBytes, formatCount } from "../lib/format.js";
 import { squarify } from "../lib/treemap.js";
 
@@ -22,6 +23,16 @@ const escapeHtml = (value: string) =>
     (character) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] ??
       character,
+  );
+
+// Strings in the page language, serialised by the layout (see `runtimeStrings`).
+const strings = JSON.parse(
+  document.getElementById("landing-strings")?.textContent || "{}",
+) as RuntimeStrings;
+
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in values ? String(values[key]) : match,
   );
 
 const blockLabel = (width: number, height: number) => {
@@ -314,13 +325,13 @@ function initMap() {
       const rootCurrent = document.createElement("span");
       rootCurrent.className = "map__crumb";
       rootCurrent.setAttribute("aria-current", "location");
-      rootCurrent.textContent = "snapshot";
+      rootCurrent.textContent = strings.map.root;
       fragment.appendChild(rootCurrent);
     } else {
       const rootButton = document.createElement("button");
       rootButton.type = "button";
       rootButton.className = "map__crumb";
-      rootButton.textContent = "snapshot";
+      rootButton.textContent = strings.map.root;
       rootButton.addEventListener("click", () => render("/", { animate: !reduce }));
       fragment.appendChild(rootButton);
     }
@@ -361,7 +372,7 @@ function initMap() {
       dot.className = "map__dot";
       dot.style.setProperty("--c", KIND_META[kind].color);
       item.appendChild(dot);
-      item.appendChild(document.createTextNode(KIND_META[kind].label));
+      item.appendChild(document.createTextNode(strings.map.kinds[kind]));
       fragment.appendChild(item);
     }
     legend.replaceChildren(fragment);
@@ -403,7 +414,12 @@ function initMap() {
       button.dataset.label = blockLabel(tile.w, tile.h);
       button.setAttribute(
         "aria-label",
-        `${child.name} ${formatBytes(child.size)}, ${formatCount(child.items)} items. ${child.children?.length ? "Open" : "Select"} ${childPath}.`,
+        fill(child.children?.length ? strings.map.blockOpen : strings.map.blockSelect, {
+          name: child.name,
+          size: formatBytes(child.size),
+          items: formatCount(child.items),
+          path: childPath,
+        }),
       );
       button.innerHTML = `<span class="map__inner"><span class="map__name">${escapeHtml(child.name)}</span> <span class="map__size">${formatBytes(child.size)}</span>${child.children?.length ? '<span class="map__arrow" aria-hidden="true">↗</span>' : ""}</span>`;
       gsap.set(button, { x: tile.x, y: tile.y });
@@ -420,9 +436,7 @@ function initMap() {
           });
         } else {
           showReadout(child, childPath);
-          announce(
-            `Selected ${childPath}, ${formatBytes(child.size)}. No deeper breakdown in this sample.`,
-          );
+          announce(fill(strings.map.selected, { path: childPath, size: formatBytes(child.size) }));
         }
       });
 
@@ -501,7 +515,7 @@ function initMap() {
     if (options.focus !== false) {
       if (path !== "/") backEl.focus({ preventScroll: true });
       else canvasEl.focus({ preventScroll: true });
-      announce(`Opened ${path}. ${children.length} entries.`);
+      announce(fill(strings.map.opened, { path, count: children.length }));
     }
   }
 
@@ -606,19 +620,45 @@ function initCopy() {
       const label = button.querySelector<HTMLElement>("[data-copy-text]");
       const copied = await copyText(text);
       if (!copied) {
-        if (label) label.textContent = "Select and copy";
-        if (status) status.textContent = "Copy failed. Select the command and copy it manually.";
+        if (label) label.textContent = strings.copy.failed;
+        if (status) status.textContent = strings.copy.failedStatus;
         return;
       }
       button.classList.add("is-copied");
-      if (label) label.textContent = "Copied";
-      if (status) status.textContent = "Copied to clipboard.";
+      if (label) label.textContent = strings.copy.copied;
+      if (status) status.textContent = strings.copy.copiedStatus;
       window.setTimeout(() => {
         button.classList.remove("is-copied");
-        if (label) label.textContent = "Copy";
+        if (label) label.textContent = strings.copy.button;
       }, 1600);
     });
   });
+}
+
+// The language switcher is a native <details>, so it works without JS. This adds the menu
+// manners: Escape and outside clicks close it, and focus leaving it closes it.
+function initLanguage() {
+  for (const details of document.querySelectorAll<HTMLDetailsElement>("[data-lang]")) {
+    const summary = details.querySelector("summary");
+    const close = (restoreFocus: boolean) => {
+      if (!details.open) return;
+      details.open = false;
+      if (restoreFocus) summary?.focus();
+    };
+    details.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+      }
+    });
+    details.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && !details.contains(next)) close(false);
+    });
+    document.addEventListener("click", (event) => {
+      if (!details.contains(event.target as Node)) close(false);
+    });
+  }
 }
 
 function initGlyph() {
@@ -696,6 +736,7 @@ export function initLanding() {
   initMap();
   initViews();
   initCopy();
+  initLanguage();
   initGlyph();
   initReveals();
   document.documentElement.classList.add("is-motion-ready");

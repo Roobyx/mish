@@ -1,20 +1,17 @@
 ---
+import { useTranslations } from "../../i18n/index.js";
+
+const t = useTranslations(Astro.url);
 ---
 
 <section class="statement" id="why">
   <div class="statement__inner container">
     <h2 class="statement__title display" data-split="lines">
-      Area is bytes. <br />Nothing else.
+      {t.statement.titleLine1} <br />{t.statement.titleLine2}
     </h2>
     <div class="statement__body">
-      <p>
-        A folder twice the size gets twice the area. No pie charts that flatter small folders, no
-        top-ten list that hides the long tail.
-      </p>
-      <p>
-        The map is the index, drawn. Read a block at rest, or open it and keep walking. The numbers
-        never leave the tree.
-      </p>
+      <p>{t.statement.body1}</p>
+      <p>{t.statement.body2}</p>
     </div>
   </div>
 </section>
@@ -38,7 +35,7 @@
     font-size: clamp(2.8rem, 1.2rem + 5.2vw, 6.2rem);
     line-height: 0.92;
     letter-spacing: -0.055em;
-    margin-left: -0.045em;
+    margin-inline-start: -0.045em;
   }
 
   .statement__body {

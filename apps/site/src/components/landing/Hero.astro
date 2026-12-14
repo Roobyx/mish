@@ -1,20 +1,21 @@
 ---
 import { heroFacts, site } from "../../data/site.js";
+import { format, localeFromUrl, localizedPath, useTranslations } from "../../i18n/index.js";
 import TreemapDemo from "./TreemapDemo.astro";
+
+const locale = localeFromUrl(Astro.url);
+const t = useTranslations(locale);
 ---
 
 <section class="hero">
   <div class="hero__grid container">
     <div class="hero__copy">
-      <h1 class="hero__title">Where did the disk space go?</h1>
-      <p class="hero__lede">
-        A read-only disk space analyzer. Index a filesystem once, then walk it in a browser; area is
-        allocated bytes, so the biggest folder is the biggest block.
-      </p>
+      <h1 class="hero__title">{t.hero.title}</h1>
+      <p class="hero__lede">{t.hero.lede}</p>
       <div class="hero__actions">
-        <a class="btn btn--primary btn--lg" href="#install" data-fill>
+        <a class="btn btn--primary btn--lg" href={localizedPath("/#install", locale)} data-fill>
           <span class="btn__fill" aria-hidden="true"></span>
-          <span>Run it with Docker</span>
+          <span>{t.hero.ctaDocker}</span>
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path
               fill="none"
@@ -24,25 +25,25 @@ import TreemapDemo from "./TreemapDemo.astro";
               d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"></path>
           </svg>
         </a>
-        <a class="btn btn--ghost btn--lg" href="#views" data-fill>
+        <a class="btn btn--ghost btn--lg" href={localizedPath("/#views", locale)} data-fill>
           <span class="btn__fill" aria-hidden="true"></span>
-          <span>See the views</span>
+          <span>{t.hero.ctaViews}</span>
         </a>
       </div>
-      <p class="hero__trust">Read-only by design. {site.license}.</p>
+      <p class="hero__trust">{format(t.hero.trust, { license: site.license })}</p>
     </div>
 
     <div class="hero__map">
       <TreemapDemo />
     </div>
 
-    <ul class="hero__facts" aria-label="Properties">
+    <ul class="hero__facts" aria-label={t.hero.factsLabel}>
       {
         heroFacts.map((fact) => (
           <li class="hero__fact">
-            <span class="hero__fact-value">{fact.value}</span>
-            <span class="hero__fact-label">{fact.label}</span>
-            <span class="hero__fact-note">{fact.note}</span>
+            <span class="hero__fact-value" dir="ltr">{fact.value}</span>
+            <span class="hero__fact-label">{t.hero.facts[fact.id].label}</span>
+            <span class="hero__fact-note">{t.hero.facts[fact.id].note}</span>
           </li>
         ))
       }
@@ -104,7 +105,7 @@ import TreemapDemo from "./TreemapDemo.astro";
   }
 
   .hero__title {
-    margin-left: -0.04em;
+    margin-inline-start: -0.04em;
     font-size: var(--t-mega);
     letter-spacing: -0.05em;
     line-height: 0.92;

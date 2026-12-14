@@ -1,14 +1,16 @@
 ---
 import { steps } from "../../data/site.js";
+import { format, localeFromUrl, localizedPath, useTranslations } from "../../i18n/index.js";
+
+const locale = localeFromUrl(Astro.url);
+const t = useTranslations(locale);
 ---
 
 <section class="how section" id="how">
   <div class="container">
     <header class="how__head">
-      <h2 class="how__title h2" data-split="lines">Scan once. Then stop waiting.</h2>
-      <p class="how__lede lede">
-        The scanner is a stream. The index is a set of flat files. Queries are reads, not crawls.
-      </p>
+      <h2 class="how__title h2" data-split="lines">{t.howItWorks.title}</h2>
+      <p class="how__lede lede">{t.howItWorks.lede}</p>
     </header>
 
     <ol class="how__steps">
@@ -19,17 +21,24 @@ import { steps } from "../../data/site.js";
               {step.n}
             </span>
             <div class="how__text">
-              <h3 class="how__step-title">{step.title}</h3>
-              <p class="how__copy">{step.copy}</p>
+              <h3 class="how__step-title">{t.howItWorks.steps[step.id].title}</h3>
+              <p class="how__copy">{t.howItWorks.steps[step.id].copy}</p>
             </div>
-            <pre class="how__artifact" tabindex="0" aria-label={`${step.title} artifact`}><code>{step.artifact}</code></pre>
+            <pre
+              class="how__artifact"
+              dir="ltr"
+              tabindex="0"
+              aria-label={format(t.howItWorks.artifactLabel, {
+                title: t.howItWorks.steps[step.id].title,
+              })}
+            ><code>{step.artifact}</code></pre>
           </li>
         ))
       }
     </ol>
 
     <div class="how__more">
-      <a class="link" href="/architecture/">Read the architecture</a>
+      <a class="link" href={localizedPath("/architecture/", locale)}>{t.howItWorks.more}</a>
     </div>
   </div>
 </section>
@@ -61,7 +70,7 @@ import { steps } from "../../data/site.js";
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 1.2rem;
+    inset-inline-start: 1.2rem;
     width: 1px;
     background: var(--line);
   }
@@ -171,7 +180,7 @@ import { steps } from "../../data/site.js";
     }
 
     .how__steps::before {
-      left: 1.2rem;
+      inset-inline-start: 1.2rem;
     }
 
     .how__artifact {

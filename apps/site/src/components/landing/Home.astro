@@ -1,0 +1,24 @@
+---
+// The landing page body, shared by `/` and every `/<locale>/`. Sections read the locale from
+// `Astro.url`, so this component needs no props.
+import Landing from "../../layouts/Landing.astro";
+import Docker from "./Docker.astro";
+import Faq from "./Faq.astro";
+import Hero from "./Hero.astro";
+import HowItWorks from "./HowItWorks.astro";
+import Install from "./Install.astro";
+import Statement from "./Statement.astro";
+import Trust from "./Trust.astro";
+import Views from "./Views.astro";
+---
+
+<Landing structuredData>
+  <Hero />
+  <Statement />
+  <HowItWorks />
+  <Views />
+  <Docker />
+  <Install />
+  <Trust />
+  <Faq />
+</Landing>
