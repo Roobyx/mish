@@ -13,6 +13,8 @@ Read-only, Docker-aware, JSON-first, and built for servers.
 [![Version](https://img.shields.io/github/package-json/v/Roobyx/mish?style=flat-square)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey?style=flat-square)](#requirements)
 [![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED?style=flat-square&logo=docker&logoColor=white)](#quick-start)
+[![Languages: 13](https://img.shields.io/badge/languages-13-8A2BE2?style=flat-square&logo=googletranslate&logoColor=white)](#languages)
+[![Translations welcome](https://img.shields.io/badge/translations-welcome-brightgreen?style=flat-square)](CONTRIBUTING.md#translations)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success?style=flat-square)](#security-model)
 [![GitHub stars](https://img.shields.io/github/stars/Roobyx/mish?style=flat-square&logo=github)](https://github.com/Roobyx/mish/stargazers)
 
@@ -35,6 +37,7 @@ Diskover's Elasticsearch-shaped RAM bill.
 - [Why mish](#why-mish)
 - [Screenshots](#screenshots)
 - [Features](#features)
+- [Languages](#languages)
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
 - [CLI](#cli)
@@ -102,6 +105,54 @@ Diskover's Elasticsearch-shaped RAM bill.
 - REST/SSE API under `/api/v1` with camelCase wire types generated from the Rust IPC contract.
 - Read-only Docker sizes, mounts and stats through a GET-only proxy.
 - An agent Skill with reference docs and helper scripts in [`skills/mish/`](skills/mish/).
+
+## Languages
+
+![English (US)](https://img.shields.io/badge/English_%28US%29-en-blue?style=flat-square)
+![English (UK)](https://img.shields.io/badge/English_%28UK%29-en--GB-blue?style=flat-square)
+![Deutsch](https://img.shields.io/badge/Deutsch-de-blue?style=flat-square)
+![Español](https://img.shields.io/badge/Español-es-blue?style=flat-square)
+![Français](https://img.shields.io/badge/Français-fr-blue?style=flat-square)
+![Português (Brasil)](https://img.shields.io/badge/Português_%28Brasil%29-pt--BR-blue?style=flat-square)
+![Bahasa Indonesia](https://img.shields.io/badge/Bahasa_Indonesia-id-blue?style=flat-square)
+![日本語](https://img.shields.io/badge/日本語-ja-blue?style=flat-square)
+![简体中文](https://img.shields.io/badge/简体中文-zh--CN-blue?style=flat-square)
+![हिन्दी](https://img.shields.io/badge/हिन्दी-hi-blue?style=flat-square)
+![বাংলা](https://img.shields.io/badge/বাংলা-bn-blue?style=flat-square)
+![العربية](https://img.shields.io/badge/العربية-ar_·_RTL-orange?style=flat-square)
+![اردو](https://img.shields.io/badge/اردو-ur_·_RTL-orange?style=flat-square)
+
+The web UI, the landing page and the documentation are available in 13 languages:
+
+| Language | Code | Direction | Docs |
+|---|---|---|---|
+| English (US) | `en` | LTR | [English](apps/site/src/content/docs/) |
+| English (UK) | `en-GB` | LTR | [en-gb](apps/site/src/content/docs/en-gb/) |
+| German | `de` | LTR | [de](apps/site/src/content/docs/de/) |
+| Spanish | `es` | LTR | [es](apps/site/src/content/docs/es/) |
+| French | `fr` | LTR | [fr](apps/site/src/content/docs/fr/) |
+| Portuguese (Brazil) | `pt-BR` | LTR | [pt-br](apps/site/src/content/docs/pt-br/) |
+| Indonesian | `id` | LTR | [id](apps/site/src/content/docs/id/) |
+| Japanese | `ja` | LTR | [ja](apps/site/src/content/docs/ja/) |
+| Chinese (Simplified) | `zh-CN` | LTR | [zh-cn](apps/site/src/content/docs/zh-cn/) |
+| Hindi | `hi` | LTR | [hi](apps/site/src/content/docs/hi/) |
+| Bengali | `bn` | LTR | [bn](apps/site/src/content/docs/bn/) |
+| Arabic | `ar` | RTL | [ar](apps/site/src/content/docs/ar/) |
+| Urdu | `ur` | RTL | [ur](apps/site/src/content/docs/ur/) |
+
+- **Web UI.** The language is picked from your browser settings and can be changed under
+  **Settings → Language**. The choice is saved in the browser. Numbers, dates and relative times
+  follow the selected language. Error messages are translated and link to the docs in the same
+  language.
+- **Right-to-left.** Arabic and Urdu mirror the layout. Charts keep their orientation, and file
+  paths stay left-to-right.
+- **Docs site.** English is served at the root, and every other language under its own prefix, for
+  example `/de/` or `/pt-br/`. A page that has not been translated yet falls back to English.
+- **Not translated.** The CLI, the TUI, and API and log output stay in English, so they remain
+  stable for scripts.
+
+Translation fixes and new languages are welcome. See
+[Translations in `CONTRIBUTING.md`](CONTRIBUTING.md#translations).
 
 ## Quick start
 
