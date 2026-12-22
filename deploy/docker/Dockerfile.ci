@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1
+
+# ---------------------------------------------------------------------------
+# mish CI gate, built by the `mish-ci` Coolify app through coolify-ci-compose.yml.
+# It runs the js and rust jobs of .github/workflows/ci.yml: `bun run check`, `bun run test`
+# and `cargo test --workspace --locked`; the compose file adds the images job. A finished deploy of that app is a
+# green gate. Releases still come from release.yml; this only replaces the
+# pull-request gate.
+#
+# The final image is two markers and `sleep`: it serves nothing and is stopped
+# after the run.
+# ---------------------------------------------------------------------------
+
+# ---- Rust workspace tests ----
+FROM rust:1.99-bookworm AS rust
+WORKDIR /src
+COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+COPY crates ./crates
+RUN cargo test --workspace --locked && touch /rust.ok
+
+# ---- Lint, types, tests ----
+FROM oven/bun:1.4.2 AS js
+WORKDIR /src
+COPY . .
+RUN bun install --frozen-lockfile
+RUN bun run check && bun run test && touch /js.ok
+
+# Copying the markers is what makes BuildKit run both stages.
+FROM alpine:3.21
+COPY --from=rust /rust.ok /rust.ok
+COPY --from=js /js.ok /js.ok
+CMD ["sleep", "infinity"]
