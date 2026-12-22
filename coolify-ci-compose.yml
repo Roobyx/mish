@@ -1,7 +1,25 @@
-# CI gate for the `mish-ci` Coolify app. See deploy/docker/Dockerfile.ci.
+# CI gate for the `mish-ci` Coolify app: what .github/workflows/ci.yml runs.
+# `gate` is the js and rust jobs (deploy/docker/Dockerfile.ci); `server` and
+# `site` are the images job, the same stages of the release Dockerfiles. A
+# finished deploy means all three built. Nothing here serves traffic: each
+# container idles and the app is stopped after the run.
 services:
   gate:
     build:
       context: .
       dockerfile: deploy/docker/Dockerfile.ci
+    restart: "no"
+  server:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.server
+      target: js-build
+    command: ["sleep", "infinity"]
+    restart: "no"
+  site:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.site
+      target: build
+    command: ["sleep", "infinity"]
     restart: "no"
