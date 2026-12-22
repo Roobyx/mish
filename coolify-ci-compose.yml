@@ -1,0 +1,7 @@
+# CI gate for the `mish-ci` Coolify app. See deploy/docker/Dockerfile.ci.
+services:
+  gate:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.ci
+    restart: "no"
